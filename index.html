@@ -1232,6 +1232,10 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
         <input type="checkbox" id="printHideExp" style="width:auto;">
         Ocultar notas expedidas
       </label>
+      <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;" title="Lista as notas de cada minuta juntas, num bloco único (em vez da ordem de NF)">
+        <input type="checkbox" id="printAgruparMinuta" style="width:auto;">
+        Agrupar por minuta
+      </label>
       <button class="btn-primary" id="printBtn">Imprimir</button>
       <button class="btn-primary" id="printRomaneioBtn">📋 Romaneio por Cidade</button>
       <span class="msg" id="printMsg"></span>
@@ -5654,6 +5658,28 @@ function procDateObj(p){ return new Date(p.ano, p.mes-1, p.dia); }
 
 // hideExpedidos: quando true, oculta as NOTAS já expedidas (e processos que
 // ficariam sem nenhuma nota a exibir).
+// Ordem das NFs nos relatórios. Com "Agrupar por minuta" marcado, as notas de
+// uma mesma minuta ficam juntas (bloco único): minutas em ordem crescente,
+// notas sem minuta no fim e, dentro de cada minuta, por número de NF.
+function ordenarNfsRelatorio(nfs){
+  const porNf = (a,b)=>Number(a)-Number(b);
+  const el = document.getElementById('printAgruparMinuta');
+  if(!el || !el.checked) return [...nfs].sort(porNf);
+  const minDe = nf => { const m = nfToMinuta[nf]; return m ? String(m.id||'') : ''; };
+  return [...nfs].sort((a,b)=>{
+    const ma = minDe(a), mb = minDe(b);
+    if(!ma !== !mb) return ma ? -1 : 1;
+    const c = ma.localeCompare(mb, undefined, {numeric:true, sensitivity:'base'});
+    return c !== 0 ? c : porNf(a,b);
+  });
+}
+// lembra a escolha do "Agrupar por minuta" neste navegador
+(function(){
+  const el = document.getElementById('printAgruparMinuta'); if(!el) return;
+  try{ el.checked = localStorage.getItem('rel_agrupar_minuta') === '1'; }catch(e){}
+  el.addEventListener('change', ()=>{ try{ localStorage.setItem('rel_agrupar_minuta', el.checked?'1':'0'); }catch(e){} });
+})();
+
 function buildPrintHTML(procsFiltrados, tituloFiltro, hideExpedidos){
   // se ocultar expedidos, remove processos cujas notas estão TODAS expedidas
   if(hideExpedidos){
@@ -5745,7 +5771,7 @@ function buildPrintHTML(procsFiltrados, tituloFiltro, hideExpedidos){
             </tr>
           </thead>
           <tbody>`;
-      let sortedNfs = [...p.nfs].sort((a,b)=>Number(a)-Number(b));
+      let sortedNfs = ordenarNfsRelatorio(p.nfs);
       // se ocultar expedidos, não lista as notas já expedidas
       if(hideExpedidos) sortedNfs = sortedNfs.filter(nf=>getStatusNf(p,nf)!=='EXPEDIDA');
       sortedNfs.forEach(nf=>{
@@ -5816,7 +5842,7 @@ function buildRomaneioHTML(procsFiltrados, tituloFiltro, hideExpedidos){
   procs.forEach(p=>{
     const coletaEm = `${String(p.dia).padStart(2,'0')}/${String(p.mes).padStart(2,'0')}/${p.ano}`;
     const prazo = fmtDate(prazoDate(p));
-    let nfs = [...p.nfs].sort((a,b)=>Number(a)-Number(b));
+    let nfs = ordenarNfsRelatorio(p.nfs);
     if(hideExpedidos) nfs = nfs.filter(nf=>getStatusNf(p,nf)!=='EXPEDIDA');
     if(!nfs.length) return;
 
