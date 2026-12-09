@@ -1036,7 +1036,7 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
 <header>
   <div class="brand">
     <h1>Acompanhamento de Cargas</h1>
-    <div class="tag">Mattel · Coletas &amp; Minutas por processo · <span style="opacity:.6;">relatorios imprimem em aba propria (sem travar) + folha rosto ok v45</span></div>
+    <div class="tag">Mattel · Coletas &amp; Minutas por processo · <span style="opacity:.6;">relatorios imprimem em aba propria (sem travar) + folha rosto ok · romaneio enche a folha + figura da minuta v46</span></div>
   </div>
   <div class="tag" id="summaryTag">—</div>
 </header>
@@ -1236,6 +1236,11 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
         <input type="checkbox" id="printAgruparMinuta" style="width:auto;">
         Agrupar por minuta
       </label>
+      <label title="Folha usada no Romaneio por Cidade (as minutas são distribuídas para encher cada folha)">Folha:</label>
+      <select id="printOrient" style="width:auto;">
+        <option value="landscape">Paisagem</option>
+        <option value="portrait">Retrato</option>
+      </select>
       <button class="btn-primary" id="printBtn">Imprimir</button>
       <button class="btn-primary" id="printRomaneioBtn">📋 Romaneio por Cidade</button>
       <span class="msg" id="printMsg"></span>
@@ -5673,6 +5678,12 @@ function ordenarNfsRelatorio(nfs){
     return c !== 0 ? c : porNf(a,b);
   });
 }
+// lembra a orientação da folha do romaneio neste navegador
+(function(){
+  const el = document.getElementById('printOrient'); if(!el) return;
+  try{ const v = localStorage.getItem('rel_orient'); if(v) el.value = v; }catch(e){}
+  el.addEventListener('change', ()=>{ try{ localStorage.setItem('rel_orient', el.value); }catch(e){} });
+})();
 // lembra a escolha do "Agrupar por minuta" neste navegador
 (function(){
   const el = document.getElementById('printAgruparMinuta'); if(!el) return;
@@ -5811,46 +5822,49 @@ function buildPrintHTML(procsFiltrados, tituloFiltro, hideExpedidos){
 }
 
 // ── ROMANEIO POR CIDADE ─────────────────────────────────────────────────────
-// Monta uma tabela única no formato do romaneio: COLETA_EM, PROCESSO, PRAZO,
-// NF, MINUTA, DESTINATÁRIO, CIDADE, UF, VOLUMES — com mesclagem (rowspan) de
-// COLETA_EM e PROCESSO/PRAZO por processo, MINUTA por notas consecutivas da
-// mesma minuta e CIDADE/UF por sequência de mesma cidade dentro do processo.
-// Uma coluna à direita mostra o total de volumes do processo (mesclada) e o
-// cabeçalho traz o total geral.
+// Colunas: COLETA_EM, PROCESSO, PRAZO, NF, MINUTA, DESTINATÁRIO, CIDADE, UF,
+// VOLUMES e TOTAL do processo. As notas são agrupadas em BLOCOS por minuta
+// (nota sem minuta = bloco próprio). A paginação é feita na aba de impressão:
+// mede a altura de cada bloco e enche cada folha por inteiro (first-fit) —
+// uma minuta nunca é quebrada entre folhas, mas pode "pular" para depois se
+// outra menor aproveitar melhor o espaço. Em cada folha os blocos voltam à
+// ordem original e PROCESSO/COLETA/PRAZO/TOTAL são mesclados por processo.
+// Abaixo do número da minuta aparece a figura dela (a mesma das etiquetas).
 function buildRomaneioHTML(procsFiltrados, tituloFiltro, hideExpedidos){
   if(!procsFiltrados || !procsFiltrados.length) return '';
 
   const fmtNum = n => (n||0).toLocaleString('pt-BR');
 
-  // Ordena os processos por data de coleta e depois por código
   const procs = [...procsFiltrados].sort((a,b)=>{
     const da = procDateObj(a), db = procDateObj(b);
     if(da-db!==0) return da-db;
     return a.codigo.localeCompare(b.codigo);
   });
 
-  // Todas as NFs para buscar quantidade/meta da NF-e em lote
   const todasNfs = [...new Set(procs.flatMap(p=>p.nfs))];
-  let qtdNfe = {}, metaNfe = {};
+  let qtdNfe = {}, metaNfe = {}, figMap = {};
   try{ if(window.getNfeQtdBatch)  qtdNfe  = window.getNfeQtdBatch(todasNfs)  || {}; }catch(e){}
   try{ if(window.getNfeMetaBatch) metaNfe = window.getNfeMetaBatch(todasNfs) || {}; }catch(e){}
+  try{ if(typeof mapaFiguraPorMinuta==='function') figMap = mapaFiguraPorMinuta() || {}; }catch(e){ figMap = {}; }
+  const figDe = min => (min && String(min) in figMap && typeof minutaFiguraSvg==='function')
+    ? minutaFiguraSvg(figMap[String(min)], 'rz-min-fig') : '';
+  const cmpMin = (a,b)=>String(a).localeCompare(String(b), undefined, {numeric:true, sensitivity:'base'});
 
-  // Monta as linhas (uma por NF), já resolvendo minuta/dest/cidade/uf/volume
-  const linhasPorProc = []; // [{proc, prazo, coletaEm, total, linhas:[{nf,minuta,dest,cidade,uf,vol}]}]
-  let grandTotal = 0;
+  const procInfo = [];   // [{proc, coletaEm, prazo, total}]
+  const blocos = [];     // [{pi, ord, minuta, fig, linhas:[{nf,dest,cidade,uf,vol}]}]
+  let grandTotal = 0, totalNfs = 0;
 
   procs.forEach(p=>{
-    const coletaEm = `${String(p.dia).padStart(2,'0')}/${String(p.mes).padStart(2,'0')}/${p.ano}`;
-    const prazo = fmtDate(prazoDate(p));
-    let nfs = ordenarNfsRelatorio(p.nfs);
+    let nfs = [...p.nfs].sort((a,b)=>Number(a)-Number(b));
     if(hideExpedidos) nfs = nfs.filter(nf=>getStatusNf(p,nf)!=='EXPEDIDA');
     if(!nfs.length) return;
-
-    const linhas = nfs.map(nf=>{
+    const pi = procInfo.length;
+    const porMin = {}, semMin = [];
+    let total = 0;
+    nfs.forEach(nf=>{
       const m = nfToMinuta[nf];
       const mn = metaNfe[nf] || {};
       const dest = mn.dest || (m ? (m.destinatario||'') : '');
-      // cidade/uf: prioridade NF-e; senão separa da minuta ("CIDADE - UF")
       let cidade = mn.cidade || '', uf = mn.uf || '';
       if(!cidade && m && m.cidadeDestino){
         const mm = String(m.cidadeDestino).match(/^(.*?)[\s]*[-\/][\s]*([A-Za-z]{2})$/);
@@ -5858,75 +5872,147 @@ function buildRomaneioHTML(procsFiltrados, tituloFiltro, hideExpedidos){
         else cidade = m.cidadeDestino;
       }
       const vol = qtdNfe[nf] || 0;
-      grandTotal += vol;
-      return { nf, minuta: m ? (m.id||'') : '', dest, cidade: cidade||'—', uf: uf||'—', vol };
+      total += vol;
+      const linha = { nf:esc(nf), dest:esc(dest)||'—', cidade:esc(cidade)||'—', uf:esc(uf)||'—', vol: vol?fmtNum(vol):'—' };
+      const mid = m ? String(m.id||'') : '';
+      if(mid) (porMin[mid] = porMin[mid] || []).push(linha); else semMin.push(linha);
     });
-    const total = linhas.reduce((s,l)=>s+l.vol,0);
-    linhasPorProc.push({ proc:p.codigo, prazo, coletaEm, total, linhas });
+    grandTotal += total; totalNfs += nfs.length;
+    procInfo.push({ proc:esc(p.codigo), coletaEm:`${String(p.dia).padStart(2,'0')}/${String(p.mes).padStart(2,'0')}/${p.ano}`, prazo:fmtDate(prazoDate(p)), total:fmtNum(total) });
+    Object.keys(porMin).sort(cmpMin).forEach(mid=>{
+      blocos.push({ pi, ord:blocos.length, minuta:esc(mid), fig:figDe(mid), linhas:porMin[mid] });
+    });
+    semMin.forEach(l=>blocos.push({ pi, ord:blocos.length, minuta:'—', fig:'', linhas:[l] }));
   });
 
-  if(!linhasPorProc.length) return '';
+  if(!blocos.length) return '';
 
-  // helper: calcula grupos de rowspan consecutivos por uma chave
-  const gruposConsecutivos = (arr, keyFn) => {
-    const spans = new Array(arr.length).fill(0);
-    let i=0;
-    while(i<arr.length){
-      let j=i+1;
-      while(j<arr.length && keyFn(arr[j])===keyFn(arr[i])) j++;
-      spans[i] = j-i; // primeira linha do grupo recebe o rowspan; as demais ficam 0
-      i=j;
-    }
-    return spans;
+  let orient = 'landscape';
+  try{ const o = document.getElementById('printOrient'); if(o) orient = o.value; }catch(e){}
+
+  const dados = {
+    procs: procInfo, blocos, orient,
+    grandTotal: fmtNum(grandTotal),
+    header: `<div class="pr-header"><div><h1>Romaneio por Cidade</h1>
+      <div class="pr-sub">${esc(tituloFiltro)} · ${procInfo.length} processo(s) · ${totalNfs} NF(s) · ${blocos.filter(b=>b.minuta!=='—').length} minuta(s) · gerado em ${new Date().toLocaleString('pt-BR')}</div></div></div>`
   };
+  const json = JSON.stringify(dados).replace(/</g,'\\u003c');
+  return `<div id="rzOut"></div>
+    <script>
+      var RZ = ${json};
+      ${rzRenderTabela.toString()}
+      ${rzPaginar.toString()}
+      window.onload = function(){
+        try{ rzPaginar(RZ); }catch(e){ document.getElementById('rzOut').innerHTML = rzRenderTabela(RZ, RZ.blocos) ; console.error(e); }
+        setTimeout(function(){ window.print(); }, 300);
+      };
+    <\/script>`;
+}
 
-  let body = '';
-  linhasPorProc.forEach(bloco=>{
-    const n = bloco.linhas.length;
-    // rowspans internos ao processo
-    const spanMinuta = gruposConsecutivos(bloco.linhas, l=>l.minuta);
-    const spanCidade = gruposConsecutivos(bloco.linhas, l=>l.cidade+'|'+l.uf);
-    bloco.linhas.forEach((l, idx)=>{
-      let tds = '';
-      if(idx===0){
-        tds += `<td rowspan="${n}" class="rz-center">${bloco.coletaEm}</td>`;
-        tds += `<td rowspan="${n}" class="rz-proc">${esc(bloco.proc)}</td>`;
-        tds += `<td rowspan="${n}" class="rz-center">${bloco.prazo}</td>`;
+// Monta a tabela do romaneio para uma lista de blocos (roda na aba de impressão;
+// não pode depender de nada de fora — os textos já vêm escapados).
+function rzRenderTabela(RZ, blocos){
+  var bl = blocos.slice().sort(function(a,b){ return a.ord-b.ord; });
+  var cols = '<colgroup><col style="width:8%"><col style="width:11%"><col style="width:8%"><col style="width:6%">'
+    + '<col style="width:7%"><col style="width:27%"><col style="width:14%"><col style="width:4%"><col style="width:6%"><col style="width:9%"></colgroup>';
+  var head = '<thead><tr><th>Coleta em</th><th>Processo</th><th>Prazo</th><th>NF</th><th>Minuta</th>'
+    + '<th>Destinatário</th><th>Cidade</th><th>UF</th><th>Vol.</th>'
+    + '<th class="rz-total-head">Total<br><span>' + RZ.grandTotal + '</span></th></tr></thead>';
+  var body = '';
+  var i = 0;
+  while(i < bl.length){
+    var j = i; var nProc = 0;
+    while(j < bl.length && bl[j].pi === bl[i].pi){ nProc += bl[j].linhas.length; j++; }
+    var pr = RZ.procs[bl[i].pi];
+    var primeira = true;
+    for(var k=i; k<j; k++){
+      var b = bl[k]; var L = b.linhas; var n = L.length;
+      var c = 0;
+      while(c < n){
+        var d = c+1;
+        while(d < n && L[d].cidade === L[c].cidade && L[d].uf === L[c].uf) d++;
+        for(var r=c; r<d; r++){
+          var tds = '';
+          if(primeira){
+            tds += '<td rowspan="'+nProc+'" class="rz-center">'+pr.coletaEm+'</td>'
+                 + '<td rowspan="'+nProc+'" class="rz-proc">'+pr.proc+'</td>'
+                 + '<td rowspan="'+nProc+'" class="rz-center">'+pr.prazo+'</td>';
+          }
+          tds += '<td class="rz-center">'+L[r].nf+'</td>';
+          if(r===0) tds += '<td rowspan="'+n+'" class="rz-center rz-min"><div class="rz-min-num">'+b.minuta+'</div>'+(b.fig||'')+'</td>';
+          tds += '<td>'+L[r].dest+'</td>';
+          if(r===c) tds += '<td rowspan="'+(d-c)+'">'+L[r].cidade+'</td><td rowspan="'+(d-c)+'" class="rz-center">'+L[r].uf+'</td>';
+          tds += '<td class="rz-center">'+L[r].vol+'</td>';
+          if(primeira) tds += '<td rowspan="'+nProc+'" class="rz-total">'+pr.total+'</td>';
+          primeira = false;
+          body += '<tr>'+tds+'</tr>';
+        }
+        c = d;
       }
-      tds += `<td class="rz-center">${esc(l.nf)}</td>`;
-      if(spanMinuta[idx]>0) tds += `<td rowspan="${spanMinuta[idx]}" class="rz-center">${esc(l.minuta||'—')}</td>`;
-      tds += `<td>${esc(l.dest)||'—'}</td>`;
-      if(spanCidade[idx]>0){
-        tds += `<td rowspan="${spanCidade[idx]}">${esc(l.cidade)}</td>`;
-        tds += `<td rowspan="${spanCidade[idx]}" class="rz-center">${esc(l.uf)}</td>`;
-      }
-      tds += `<td class="rz-center">${l.vol?fmtNum(l.vol):'—'}</td>`;
-      if(idx===0){
-        tds += `<td rowspan="${n}" class="rz-total">${fmtNum(bloco.total)}</td>`;
-      }
-      body += `<tr>${tds}</tr>`;
-    });
+    }
+    i = j;
+  }
+  return '<table class="pr-romaneio">'+cols+head+'<tbody>'+body+'</tbody></table>';
+}
+
+// Mede cada bloco (minuta) e distribui nas folhas aproveitando o espaço todo.
+function rzPaginar(RZ){
+  var out = document.getElementById('rzOut');
+  var land = RZ.orient !== 'portrait';
+  var margem = 10; // mm
+  var larg = (land ? 297 : 210) - 2*margem, alt = (land ? 210 : 297) - 2*margem;
+  var st = document.createElement('style');
+  st.textContent = '@page{size:A4 '+(land?'landscape':'portrait')+';margin:'+margem+'mm;}'
+    + '#rzOut{width:'+larg+'mm;}' + '.rz-pg{break-after:page;page-break-after:always;}' + '.rz-pg:last-child{break-after:auto;page-break-after:auto;}';
+  document.head.appendChild(st);
+
+  // altura útil da folha em px
+  var probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;visibility:hidden;height:'+alt+'mm;width:1px;';
+  document.body.appendChild(probe);
+  var H = probe.getBoundingClientRect().height; probe.remove();
+  var folga = Math.max(6, H*0.015);
+
+  // medições
+  var med = document.createElement('div');
+  med.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;width:'+larg+'mm;';
+  document.body.appendChild(med);
+  med.innerHTML = RZ.header;
+  var hHeader = med.getBoundingClientRect().height + 14; // + margin-bottom do .pr-header
+  med.innerHTML = rzRenderTabela(RZ, []);
+  var hHead = med.querySelector('thead').getBoundingClientRect().height;
+  RZ.blocos.forEach(function(b){
+    med.innerHTML = rzRenderTabela(RZ, [b]);
+    b._h = med.querySelector('tbody').getBoundingClientRect().height;
+    b._rows = Array.prototype.map.call(med.querySelectorAll('tbody tr'), function(tr){ return tr.getBoundingClientRect().height; });
   });
+  med.remove();
 
-  const totalNfs = linhasPorProc.reduce((s,b)=>s+b.linhas.length,0);
+  // empacotamento: cada folha pega, na ordem, todo bloco que ainda couber
+  var resto = RZ.blocos.slice();
+  var folhas = [];
+  while(resto.length){
+    var cap = H - folga - hHead - (folhas.length===0 ? hHeader : 0);
+    var usado = 0, pega = [], fica = [];
+    resto.forEach(function(b){
+      if(usado + b._h <= cap){ pega.push(b); usado += b._h; } else fica.push(b);
+    });
+    if(!pega.length){
+      // minuta maior que uma folha inteira: divide as linhas dela
+      var b = fica.shift(); var acum = 0, corte = 0;
+      while(corte < b._rows.length && acum + b._rows[corte] <= cap){ acum += b._rows[corte]; corte++; }
+      if(corte === 0) corte = 1;
+      var p1 = {pi:b.pi, ord:b.ord, minuta:b.minuta, fig:b.fig, linhas:b.linhas.slice(0,corte), _h:acum};
+      var p2 = {pi:b.pi, ord:b.ord+0.5, minuta:b.minuta, fig:b.fig, linhas:b.linhas.slice(corte), _rows:b._rows.slice(corte)};
+      p2._h = p2._rows.reduce(function(s,x){return s+x;},0);
+      pega = [p1]; fica.unshift(p2);
+    }
+    folhas.push(pega); resto = fica;
+  }
 
-  return `
-    <div class="pr-header">
-      <div>
-        <h1>Romaneio por Cidade</h1>
-        <div class="pr-sub">${esc(tituloFiltro)} · ${linhasPorProc.length} processo(s) · ${totalNfs} NF(s) · gerado em ${new Date().toLocaleString('pt-BR')}</div>
-      </div>
-    </div>
-    <table class="pr-romaneio">
-      <thead>
-        <tr>
-          <th>Coleta em</th><th>Processo</th><th>Prazo</th><th>NF</th><th>Minuta</th>
-          <th>Destinatário</th><th>Cidade</th><th>UF</th><th>Vol.</th>
-          <th class="rz-total-head">Total<br><span>${fmtNum(grandTotal)}</span></th>
-        </tr>
-      </thead>
-      <tbody>${body}</tbody>
-    </table>`;
+  out.innerHTML = folhas.map(function(f, i){
+    return '<div class="rz-pg">' + (i===0 ? RZ.header : '') + rzRenderTabela(RZ, f) + '</div>';
+  }).join('');
 }
 
 function atualizarPrintProcSelect(){
@@ -6011,7 +6097,11 @@ function relatorioPrintCss(){
     .pr-romaneio .rz-total{font-weight:800;text-align:center;background:#F4F7FB;color:#1A3A6E;font-size:11px;}
     .pr-romaneio .rz-total-head{background:#1A3A6E;color:#fff;}
     .pr-romaneio .rz-total-head span{font-size:12px;font-weight:800;}
+    .pr-romaneio{table-layout:fixed;}
+    .pr-romaneio td{word-wrap:break-word;}
     .pr-romaneio tr{page-break-inside:avoid;}
+    .pr-romaneio .rz-min-num{font-weight:700;}
+    .pr-romaneio .rz-min-fig{display:block;width:3.2mm;height:3.2mm;margin:1px auto 0;}
     .pr-romaneio thead{display:table-header-group;}
     .pr-resumo{font-size:10px;color:#333;margin-bottom:10px;border:1px solid #DDD;border-radius:4px;padding:6px 8px;background:#F7F8FA;}
     .pr-assin{margin-top:26px;display:flex;gap:40px;}
@@ -6022,12 +6112,12 @@ function relatorioPrintCss(){
 // Abre o relatório numa aba nova e dispara a impressão quando a página carrega.
 // Mais rápido e confiável do que renderizar no #printArea e chamar
 // window.print() na própria página (que, com relatórios grandes, travava).
-function abrirImpressaoRelatorio(html){
+function abrirImpressaoRelatorio(html, proprioPrint){
   const win = window.open('', '_blank');
   if(!win){ alert('⚠ O navegador bloqueou a janela de impressão. Permita pop-ups para este site e tente de novo.'); return; }
   win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Relatório</title>
     <style>${relatorioPrintCss()}</style></head><body>${html}
-    <script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script>
+    ${proprioPrint ? '' : '<script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script>'}
     </body></html>`);
   win.document.close();
 }
@@ -6052,7 +6142,7 @@ document.getElementById('printRomaneioBtn').addEventListener('click', ()=>{
   const hideExp = document.getElementById('printHideExp').checked;
   const html = buildRomaneioHTML(filtrados, titulo, hideExp);
   if(!html){ msg.textContent = hideExp ? 'Nada a exibir (todas as notas do filtro estão expedidas).' : 'Nenhum processo encontrado para esse filtro.'; msg.className='msg err'; return; }
-  abrirImpressaoRelatorio(html);
+  abrirImpressaoRelatorio(html, true);
 });
 
 // ══════════════════════════════════════════════════════════════════════════
