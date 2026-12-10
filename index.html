@@ -1587,7 +1587,7 @@ let SIGLAS = Object.assign({}, SIGLAS_DEFAULT);
 // ══════════════════════════════════════════════════════════════════════════════
 const NS = 'http://www.portalfiscal.inf.br/nfe';
 let allItems     = [];   // { nf, cod, sku, item, qtd }
-let nfMeta       = {};   // { [nNF]: { dest, cidade, uf } }
+let nfMeta       = {};   // { [nNF]: { dest, cidade, uf, cnpj } }
 let nfMinutas    = {};   // { [nNF]: string }
 let fileItemsMap = new Map();
 let loadedFiles  = new Set();
@@ -1669,15 +1669,16 @@ function parseNfe(xmlText) {
 
   // Destinatário
   const destEl = gTag(doc, 'dest')[0] || null;
-  let destNome = '', destCidade = '', destUF = '';
+  let destNome = '', destCidade = '', destUF = '', destDoc = '';
   if (destEl) {
     destNome   = childText(destEl, 'xNome');
+    destDoc    = childText(destEl, 'CNPJ') || childText(destEl, 'CPF');
     const end  = destEl.getElementsByTagNameNS(NS,'enderDest')[0]
               || destEl.getElementsByTagName('enderDest')[0] || destEl;
     destCidade = childText(end, 'xMun');
     destUF     = childText(end, 'UF');
   }
-  nfMeta[nNF] = { dest: destNome, cidade: destCidade, uf: destUF };
+  nfMeta[nNF] = { dest: destNome, cidade: destCidade, uf: destUF, cnpj: destDoc };
 
   // Itens
   const items = [];
@@ -1716,7 +1717,7 @@ async function processFiles(files) {
     }
   }
 
-  let added=0, skipped=0, errors=0, divergentes=[];
+  let added=0, skipped=0, errors=0, divergentes=[], cnpjAtualizados=0;
   // Normaliza um número de NF para comparação: só dígitos, sem zeros à esquerda.
   const normNF = s => String(s||'').replace(/\D/g,'').replace(/^0+/,'') || '';
   // Extrai o número da nota EXIGINDO que o nome do arquivo seja só o número
@@ -1730,7 +1731,21 @@ async function processFiles(files) {
   };
 
   for (const { name, text } of xmlFiles) {
-    if (loadedFiles.has(name)) { skipped++; continue; }
+    if (loadedFiles.has(name)) {
+      // Nota já no banco: só completa o CNPJ do destinatário, se faltar
+      try {
+        const m = text.match(/<nNF>\s*(\d+)\s*<\/nNF>/);
+        const nfx = m ? m[1] : null;
+        const antes = nfx && nfMeta[nfx];
+        if (antes && !antes.cnpj) {
+          const salvo = { ...antes };
+          parseNfe(text);
+          nfMeta[nfx] = { ...salvo, cnpj: (nfMeta[nfx]||{}).cnpj || '' };
+          if (nfMeta[nfx].cnpj) cnpjAtualizados++;
+        }
+      } catch(e) {}
+      skipped++; continue;
+    }
     try {
       const items = parseNfe(text);
       if (!items.length) { errors++; continue; }
@@ -1770,7 +1785,8 @@ async function processFiles(files) {
   $('statsBar').style.display = has ? 'flex' : 'none';
   $('tabsBar').style.display  = has ? 'flex' : 'none';
 
-  if (added) salvarBancoNotas(); // persiste o banco compartilhado
+  if (added || cnpjAtualizados) salvarBancoNotas(); // persiste o banco compartilhado
+  if (cnpjAtualizados) toast(`✓ CNPJ do destinatário completado em ${cnpjAtualizados} nota(s) já existente(s)`, false);
 
   if (added)  toast(`✓ ${added} arquivo(s) carregado(s)${skipped?', '+skipped+' ignorado(s)':''}`, false);
   if (errors) toast(`⚠ ${errors} arquivo(s) com erro ou formato inválido`, true);
@@ -3674,12 +3690,19 @@ window.getConversorCounts = function(){
   };
 };
 
+// Formata CNPJ (14 díg.) ou CPF (11 díg.) do destinatário.
+window.fmtCnpjCpf = function(v){
+  const d = String(v||'').replace(/\D/g,'');
+  if (d.length===14) return 'CNPJ ' + d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5');
+  if (d.length===11) return 'CPF ' + d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/,'$1.$2.$3-$4');
+  return d;
+};
 // Retorna os metadados (destinatário/cidade/uf) de uma NF, direto da NF-e (XML).
 // Usado pela aba Acompanhamento de Cargas para puxar esses dados da nota.
 window.getNfeMeta = function(nf){
   const m = nfMeta[nf];
   if (!m) return null;
-  return { dest: m.dest||'', cidade: m.cidade||'', uf: m.uf||'' };
+  return { dest: m.dest||'', cidade: m.cidade||'', uf: m.uf||'', cnpj: m.cnpj||'' };
 };
 // Versão em lote: recebe uma lista de NFs e devolve {nf: {dest,cidade,uf}} só
 // das que existem na base de XML.
@@ -3687,7 +3710,7 @@ window.getNfeMetaBatch = function(nfsArr){
   const out = {};
   (nfsArr||[]).forEach(nf=>{
     const m = nfMeta[nf];
-    if (m && (m.dest||m.cidade||m.uf)) out[nf] = { dest:m.dest||'', cidade:m.cidade||'', uf:m.uf||'' };
+    if (m && (m.dest||m.cidade||m.uf||m.cnpj)) out[nf] = { dest:m.dest||'', cidade:m.cidade||'', uf:m.uf||'', cnpj:m.cnpj||'' };
   });
   return out;
 };
@@ -4342,7 +4365,8 @@ let nfToMinuta = {};
 let casos = {};          // nome -> {savedAt, processos, minutas}
 let casoAtual = null;    // nome do caso aberto (ou null = sem nome)
 
-let curYear = 2026, curMonth = 7;
+// Calendário abre sempre no mês atual
+let curYear = new Date().getFullYear(), curMonth = new Date().getMonth() + 1;
 let selectedDateKey = null;
 let selectedProcesso = null;
 
@@ -5870,7 +5894,7 @@ function buildPrintHTML(procsFiltrados, tituloFiltro, hideExpedidos){
           <td><span class="st-print" style="background:${stnf.cor}; color:${stnf.txt};">${stnf.label}</span></td>
           <td>${m ? (m.id||'sim') : '—'}</td>
           <td>${m ? (m.placaColeta||'—') : '—'}</td>
-          <td>${dest||'—'}</td>
+          <td>${dest||'—'}${mn.cnpj ? `<div class="pr-cnpj">${window.fmtCnpjCpf(mn.cnpj)}</div>` : ''}</td>
           <td>${cidade||'—'}</td>
           <td>${vol}</td>
           <td>${m ? (m.prevEmbarque||m.prevEntrega||'—') : '—'}</td>
@@ -5942,7 +5966,8 @@ function buildRomaneioHTML(procsFiltrados, tituloFiltro, hideExpedidos){
       }
       const vol = qtdNfe[nf] || 0;
       total += vol;
-      const linha = { nf:esc(nf), dest:esc(dest)||'—', cidade:esc(cidade)||'—', uf:esc(uf)||'—', vol: vol?fmtNum(vol):'—' };
+      const cnpj = mn.cnpj ? window.fmtCnpjCpf(mn.cnpj) : '';
+      const linha = { nf:esc(nf), dest:esc(dest)||'—', cnpj:esc(cnpj), cidade:esc(cidade)||'—', uf:esc(uf)||'—', vol: vol?fmtNum(vol):'—' };
       const mid = m ? String(m.id||'') : '';
       if(mid) (porMin[mid] = porMin[mid] || []).push(linha); else semMin.push(linha);
     });
@@ -6009,7 +6034,7 @@ function rzRenderTabela(RZ, blocos){
           }
           tds += '<td class="rz-center">'+L[r].nf+'</td>';
           if(r===0) tds += '<td rowspan="'+n+'" class="rz-center rz-min"><div class="rz-min-num">'+b.minuta+'</div>'+(b.fig||'')+'</td>';
-          tds += '<td>'+L[r].dest+'</td>';
+          tds += '<td>'+L[r].dest+(L[r].cnpj ? '<div class="pr-cnpj">'+L[r].cnpj+'</div>' : '')+'</td>';
           if(r===c) tds += '<td rowspan="'+(d-c)+'">'+L[r].cidade+'</td><td rowspan="'+(d-c)+'" class="rz-center">'+L[r].uf+'</td>';
           tds += '<td class="rz-center">'+L[r].vol+'</td>';
           if(primeira) tds += '<td rowspan="'+nProc+'" class="rz-total">'+pr.total+'</td>';
@@ -6172,6 +6197,7 @@ function relatorioPrintCss(){
     .pr-romaneio .rz-min-num{font-weight:700;}
     .pr-romaneio .rz-min-fig{display:block;width:3.2mm;height:3.2mm;margin:1px auto 0;}
     .pr-romaneio thead{display:table-header-group;}
+    .pr-cnpj{font-size:8.5px;color:#444;margin-top:1px;white-space:nowrap;}
     .pr-resumo{font-size:10px;color:#333;margin-bottom:10px;border:1px solid #DDD;border-radius:4px;padding:6px 8px;background:#F7F8FA;}
     .pr-assin{margin-top:26px;display:flex;gap:40px;}
     .pr-assin div{flex:1;border-top:1px solid #666;padding-top:4px;font-size:10px;text-align:center;color:#444;}
