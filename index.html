@@ -690,6 +690,30 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
 @page{margin:12mm;}
 }
 
+/* ── RENOMEAR XML (seção) ─────────────────────────────────────────────────── */
+#tabRenomear .rn-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+@media(max-width:800px){#tabRenomear .rn-grid{grid-template-columns:1fr}}
+#tabRenomear .rn-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+#tabRenomear .rn-card h3{font-size:15px;margin-bottom:6px}
+#tabRenomear .rn-card p{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.45}
+#tabRenomear .rn-drop{border:2px dashed var(--border);border-radius:8px;padding:20px;text-align:center;color:var(--muted);font-size:13px;cursor:pointer;display:block}
+#tabRenomear .rn-drop.on,#tabRenomear .rn-drop:hover{border-color:var(--accent);background:rgba(79,110,247,.07)}
+#tabRenomear .rn-aviso{font-size:12px;color:var(--yellow);margin-top:10px}
+#tabRenomear .rn-resumo{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#tabRenomear .rn-pill{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px}
+#tabRenomear .rn-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+#tabRenomear .rn-tbl-wrap{max-height:460px;overflow:auto;border:1px solid var(--border);border-radius:var(--radius)}
+#tabRenomear table{width:100%;border-collapse:collapse;font-size:12px}
+#tabRenomear th,#tabRenomear td{padding:7px 10px;border-bottom:1px solid var(--border);text-align:left}
+#tabRenomear th{background:var(--surface2);position:sticky;top:0;font-weight:600}
+#tabRenomear td.rn-mono{font-family:Consolas,monospace;word-break:break-all}
+#tabRenomear .rn-s-renomear{color:var(--accent);font-weight:600}
+#tabRenomear .rn-s-feito{color:var(--green);font-weight:600}
+#tabRenomear .rn-s-ja{color:var(--muted)}
+#tabRenomear .rn-s-ignorado{color:var(--yellow)}
+#tabRenomear .rn-s-erro{color:var(--red);font-weight:600}
+#tabRenomear button:disabled{opacity:.45;cursor:not-allowed}
+.divergencia-box .dv-acao{margin-top:10px}
 </style>
 </head>
 <body>
@@ -706,6 +730,7 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
   <button class="app-switch-btn active" id="btnSectionNfe"    onclick="switchSection('nfe')">📄 Conversor de NF-e</button>
   <button class="app-switch-btn"        id="btnSectionCargas" onclick="switchSection('cargas')">🚚 Acompanhamento de Cargas</button>
   <button class="app-switch-btn"        id="btnSectionDash"   onclick="switchSection('dash')">📈 Dashboard</button>
+  <button class="app-switch-btn"        id="btnSectionRenomear" onclick="switchSection('renomear')">🗂 Renomear XML</button>
 </div>
 
 <div class="container" id="appNfe">
@@ -1340,6 +1365,46 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
 </div>
 
 
+<!-- ══════════════════════════════════════════════════════════════════════════
+     RENOMEAR XML — troca o nome do arquivo (chave de 44 dígitos) pelo número
+     da NF (nNF), que é o padrão exigido pelo Conversor de NF-e.
+     ══════════════════════════════════════════════════════════════════════════ -->
+<div id="tabRenomear" style="display:none">
+<div class="container">
+  <div class="rn-grid">
+    <div class="rn-card">
+      <h3>📁 Renomear direto na pasta</h3>
+      <p>Escolha a pasta dos XMLs. Os arquivos são renomeados no próprio computador (Chrome ou Edge).<br>Ex.: 42261254558002001100550010000450301525568068.xml → <b>45030.xml</b></p>
+      <button class="btn-primary" onclick="RnXml.escolherPasta()">Selecionar pasta</button>
+      <div id="rnAvisoPasta" class="rn-aviso" style="display:none">Este navegador não permite acessar pastas. Use o Chrome ou o Edge, ou a opção ao lado.</div>
+    </div>
+    <div class="rn-card">
+      <h3>📦 Arquivos ou .zip</h3>
+      <p>Arraste os XMLs ou o .zip. Depois baixe um zip já renomeado ou importe direto no Conversor de NF-e.</p>
+      <label class="rn-drop" id="rnDrop" for="rnInput">Arraste aqui ou clique para escolher (.xml ou .zip)</label>
+      <input type="file" id="rnInput" multiple accept=".xml,.zip" style="display:none">
+    </div>
+  </div>
+
+  <div id="rnPainel" style="display:none">
+    <div class="rn-resumo" id="rnResumo"></div>
+    <div class="rn-acoes">
+      <button class="btn-primary" id="rnBtnRenomear" style="display:none" onclick="RnXml.renomearPasta()">✔ Renomear na pasta</button>
+      <button class="btn-green"   id="rnBtnZip"      style="display:none" onclick="RnXml.baixarZip()">⬇ Baixar zip renomeado</button>
+      <button class="btn-primary" id="rnBtnImportar" style="display:none" onclick="RnXml.importarConversor()">📄 Importar no Conversor</button>
+      <button class="btn-outline" onclick="RnXml.exportarCsv()">⬇ Relatório (CSV)</button>
+      <button class="btn-outline" onclick="RnXml.limpar()">🗑 Limpar</button>
+    </div>
+    <div class="rn-tbl-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Nome atual</th><th>Nº NF</th><th>Novo nome</th><th>Situação</th></tr></thead>
+        <tbody id="rnTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+
 <div class="toast" id="toast"></div>
 <div id="labelBatchModal" class="lb-modal-wrap" style="display:none"></div>
 
@@ -1733,7 +1798,8 @@ function mostrarDivergencias(divergentes) {
       <button class="dv-close" onclick="$('divergenciaBox').style.display='none'">✕</button>
     </div>
     <p class="dv-sub">Verifique/renomeie os arquivos abaixo. O padrão é o nome do arquivo ser igual ao número da nota fiscal.</p>
-    <ul class="dv-list">${linhas}</ul>`;
+    <ul class="dv-list">${linhas}</ul>
+    <div class="dv-acao"><button class="btn-primary" onclick="switchSection('renomear')">🗂 Renomear esses arquivos</button></div>`;
   box.style.display = 'block';
 }
 
@@ -3908,17 +3974,20 @@ function switchSection(section) {
   const isCargas = section === 'cargas';
   const isDash   = section === 'dash';
   const isNfe    = section === 'nfe';
+  const isRen    = section === 'renomear';
   $('appNfe').style.display     = isNfe    ? 'block' : 'none';
   $('tabCargas').style.display  = isCargas ? 'block' : 'none';
   const dashEl = $('tabDash'); if (dashEl) dashEl.style.display = isDash ? 'block' : 'none';
+  const renEl = $('tabRenomear'); if (renEl) renEl.style.display = isRen ? 'block' : 'none';
   $('btnSectionNfe').classList.toggle('active', isNfe);
   $('btnSectionCargas').classList.toggle('active', isCargas);
   const bd = $('btnSectionDash'); if (bd) bd.classList.toggle('active', isDash);
+  const br = $('btnSectionRenomear'); if (br) br.classList.toggle('active', isRen);
   // Atualiza o resumo/painel da aba que está sendo aberta.
   try{
     if(isCargas){ if(window.CargasRefreshResumo) window.CargasRefreshResumo(); }
     else if(isDash){ if(window.DashRender) window.DashRender(); }
-    else { if($('tabResumo') && $('tabResumo').style.display!=='none') renderResumo(); }
+    else if(isNfe){ if($('tabResumo') && $('tabResumo').style.display!=='none') renderResumo(); }
   }catch(e){}
 }
 </script>
@@ -6282,6 +6351,161 @@ function applyAccessMode(){
 loadData();
 
 
+})();
+</script>
+<!-- Script da seção RENOMEAR XML (isolado) -->
+<script>
+window.RnXml = (function(){
+  'use strict';
+  let plano = [], modo = null, pasta = null;
+  const ROT = {renomear:'A renomear', feito:'Renomeado', ja:'Já está certo', ignorado:'Não é NF-e', erro:'Erro'};
+  const el = id => document.getElementById(id);
+  const e = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  function numero(texto, nome){
+    const m = texto.match(/<nNF>\s*(\d+)\s*<\/nNF>/);
+    if (m) return String(parseInt(m[1], 10));
+    const k = nome.match(/\d{44}/);                 // posições 26 a 34 da chave = nº da NF
+    return k ? String(parseInt(k[0].substr(25, 9), 10)) : null;
+  }
+
+  // Novo nome sem repetir (45030.xml, 45030_2.xml...)
+  function montar(itens, reservados){
+    const usados = new Set(reservados.map(n => n.toLowerCase()));
+    for (const it of itens){
+      if (!it.num){ it.status = 'ignorado'; usados.add(it.nome.toLowerCase()); continue; }
+      if (it.nome.toLowerCase() === it.num + '.xml'){ it.status = 'ja'; it.novo = it.nome; usados.add(it.nome.toLowerCase()); }
+    }
+    for (const it of itens){
+      if (it.status) continue;
+      let novo = it.num + '.xml', i = 2;
+      while (usados.has(novo.toLowerCase())) novo = `${it.num}_${i++}.xml`;
+      usados.add(novo.toLowerCase()); it.novo = novo; it.status = 'renomear';
+    }
+    itens.sort((a,b) => (+a.num||0) - (+b.num||0) || a.nome.localeCompare(b.nome));
+    return itens;
+  }
+
+  function render(){
+    el('rnPainel').style.display = '';
+    const c = s => plano.filter(i => i.status === s).length;
+    el('rnResumo').innerHTML =
+      `<span class="rn-pill">Total: <b>${plano.length}</b></span>`+
+      `<span class="rn-pill">A renomear: <b>${c('renomear')}</b></span>`+
+      `<span class="rn-pill">Renomeados: <b>${c('feito')}</b></span>`+
+      `<span class="rn-pill">Já certos: <b>${c('ja')}</b></span>`+
+      `<span class="rn-pill">Não NF-e: <b>${c('ignorado')}</b></span>`+
+      (c('erro') ? `<span class="rn-pill" style="color:var(--red)">Erros: <b>${c('erro')}</b></span>` : '');
+    el('rnTbody').innerHTML = plano.map((it,i) =>
+      `<tr><td>${i+1}</td><td class="rn-mono">${e(it.nome)}</td><td>${it.num||'-'}</td>`+
+      `<td class="rn-mono">${e(it.novo||'-')}</td><td class="rn-s-${it.status}">${ROT[it.status]}${it.erro?': '+e(it.erro):''}</td></tr>`).join('');
+    const validos = plano.filter(i => i.status !== 'ignorado').length;
+    el('rnBtnRenomear').style.display = modo === 'pasta' ? '' : 'none';
+    el('rnBtnRenomear').disabled = c('renomear') === 0;
+    el('rnBtnZip').style.display = el('rnBtnImportar').style.display = modo === 'zip' ? '' : 'none';
+    el('rnBtnZip').disabled = el('rnBtnImportar').disabled = validos === 0;
+  }
+
+  async function escolherPasta(){
+    if (!window.showDirectoryPicker){ el('rnAvisoPasta').style.display = ''; return; }
+    try { pasta = await window.showDirectoryPicker({mode:'readwrite'}); } catch(_){ return; }
+    modo = 'pasta';
+    const itens = [], outros = [];
+    for await (const [nome, h] of pasta.entries()){
+      if (h.kind !== 'file') continue;
+      if (!nome.toLowerCase().endsWith('.xml')){ outros.push(nome); continue; }
+      const f = await h.getFile();
+      itens.push({nome, handle:h, num: numero(await f.text(), nome)});
+    }
+    plano = montar(itens, outros);
+    render();
+  }
+
+  async function renomearPasta(){
+    const btn = el('rnBtnRenomear'); btn.disabled = true; btn.textContent = 'Renomeando...';
+    for (const it of plano.filter(i => i.status === 'renomear')){
+      try {
+        let ok = false;
+        if (typeof it.handle.move === 'function'){ try { await it.handle.move(it.novo); ok = true; } catch(_){} }
+        if (!ok){   // plano B: grava com o nome novo e apaga o antigo
+          const dados = await (await it.handle.getFile()).arrayBuffer();
+          const nh = await pasta.getFileHandle(it.novo, {create:true});
+          const w = await nh.createWritable(); await w.write(dados); await w.close();
+          await pasta.removeEntry(it.nome);
+        }
+        it.status = 'feito';
+      } catch(err){ it.status = 'erro'; it.erro = err.message; }
+      render();
+    }
+    btn.textContent = '✔ Renomear na pasta';
+    render();
+    if (typeof toast === 'function') toast(`✓ ${plano.filter(i=>i.status==='feito').length} arquivo(s) renomeado(s)`, false);
+  }
+
+  async function carregar(lista){
+    modo = 'zip';
+    const itens = [];
+    for (const f of lista){
+      const n = f.name.toLowerCase();
+      if (n.endsWith('.zip')){
+        const z = await JSZip.loadAsync(f);
+        for (const caminho of Object.keys(z.files)){
+          const ent = z.files[caminho];
+          if (ent.dir || !caminho.toLowerCase().endsWith('.xml')) continue;
+          const nome = caminho.split('/').pop(), dados = await ent.async('uint8array');
+          itens.push({nome, dados, num: numero(new TextDecoder().decode(dados), nome)});
+        }
+      } else if (n.endsWith('.xml')){
+        const dados = new Uint8Array(await f.arrayBuffer());
+        itens.push({nome:f.name, dados, num: numero(new TextDecoder().decode(dados), f.name)});
+      }
+    }
+    plano = montar(itens, []);
+    render();
+  }
+
+  function baixar(blob, nome){
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  async function baixarZip(){
+    const z = new JSZip();
+    for (const it of plano){ if (it.status === 'ignorado') continue; z.file(it.novo, it.dados); if (it.status === 'renomear') it.status = 'feito'; }
+    baixar(await z.generateAsync({type:'blob', compression:'DEFLATE'}), 'XML_renomeados.zip');
+    render();
+  }
+
+  // Manda os arquivos já renomeados direto para o Conversor de NF-e
+  async function importarConversor(){
+    const arquivos = plano.filter(i => i.status !== 'ignorado')
+      .map(i => new File([i.dados], i.novo, {type:'text/xml'}));
+    if (!arquivos.length) return;
+    plano.forEach(i => { if (i.status === 'renomear') i.status = 'feito'; });
+    render();
+    switchSection('nfe');
+    await processFiles(arquivos);
+  }
+
+  function exportarCsv(){
+    const linhas = ['nome_atual;numero_nf;novo_nome;situacao'].concat(
+      plano.map(i => [i.nome, i.num||'', i.novo||'', ROT[i.status]].join(';')));
+    baixar(new Blob(['﻿' + linhas.join('\r\n')], {type:'text/csv;charset=utf-8'}), 'relatorio_renomeacao.csv');
+  }
+
+  function limpar(){ plano = []; modo = null; pasta = null; el('rnPainel').style.display = 'none'; }
+
+  // Arrastar e soltar
+  document.addEventListener('DOMContentLoaded', () => {
+    const d = el('rnDrop'), inp = el('rnInput');
+    if (!d) return;
+    d.addEventListener('dragover', ev => { ev.preventDefault(); d.classList.add('on'); });
+    d.addEventListener('dragleave', () => d.classList.remove('on'));
+    d.addEventListener('drop', ev => { ev.preventDefault(); d.classList.remove('on'); carregar(ev.dataTransfer.files); });
+    inp.addEventListener('change', () => { carregar(inp.files); inp.value = ''; });
+  });
+
+  return {escolherPasta, renomearPasta, baixarZip, importarConversor, exportarCsv, limpar};
 })();
 </script>
 </body>
