@@ -1282,6 +1282,11 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
         <option value="portrait">Retrato</option>
       </select>
       <button class="btn-primary" id="printBtn">Imprimir</button>
+      <label title="No Romaneio por Cidade, agrupa as notas pela minuta ou pelo CNPJ da loja">Romaneio por:</label>
+      <select id="printRzModo" style="width:auto;">
+        <option value="minuta">Minuta</option>
+        <option value="cnpj">CNPJ</option>
+      </select>
       <button class="btn-primary" id="printRomaneioBtn">📋 Romaneio por Cidade</button>
       <span class="msg" id="printMsg"></span>
     </div>
@@ -3134,7 +3139,10 @@ var roSel = criarSeletor('ro', ()=>gerarRosto());
 
 // Minuta → índice da figura (MINUTA_FIGURAS). Usada pelas etiquetas e pela
 // folha rosto, para que as duas mostrem sempre a mesma figura.
-function mapaFiguraPorMinuta(minutaCargas, _procList, soMinutaOficial) {
+function mapaFiguraPorMinuta(minutaCargas, _procList, modoForcado) {
+  // modoForcado: true/'minuta' → minuta oficial · 'cnpj' → CNPJ da loja · vazio → escolha do conversor
+  const soMinutaOficial = modoForcado === true || modoForcado === 'minuta';
+  const forcaCnpj = modoForcado === 'cnpj';
   if (!minutaCargas) {
     minutaCargas = {};
     if (window.CargasDB && window.CargasDB.listMinutas) {
@@ -3151,7 +3159,8 @@ function mapaFiguraPorMinuta(minutaCargas, _procList, soMinutaOficial) {
   // entre TODAS as minutas do mesmo DIA (todos os processos do dia) — não só
   // das selecionadas — para que reimpressões parciais saiam com a mesma figura.
   const minutaDaNf = nf => soMinutaOficial ? (minutaCargas[nf] || nfMinutas[nf] || '')
-                               : minutaEfetiva(nf, minutaCargas[nf] || nfMinutas[nf] || '');
+                        : forcaCnpj ? cnpjDaNf(nf)
+                        : minutaEfetiva(nf, minutaCargas[nf] || nfMinutas[nf] || '');
   const nfParaProcCod = {};
   _procList.forEach(p=>{ (p.nfs||[]).forEach(nf=>{ nfParaProcCod[nf] = p.codigo || ''; }); });
   // Uma minuta pode ter notas em mais de um processo: ela fica no processo
@@ -6005,11 +6014,16 @@ function buildRomaneioHTML(procsFiltrados, tituloFiltro, hideExpedidos){
     return a.codigo.localeCompare(b.codigo);
   });
 
+  let rzModo = 'minuta';
+  try{ const sm = document.getElementById('printRzModo'); if(sm && sm.value==='cnpj') rzModo = 'cnpj'; }catch(e){}
+  const porCnpj = rzModo === 'cnpj';
+  const cnpjNf = nf => (typeof cnpjDaNf==='function') ? cnpjDaNf(nf) : '';
+
   const todasNfs = [...new Set(procs.flatMap(p=>p.nfs))];
   let qtdNfe = {}, metaNfe = {}, figMap = {};
   try{ if(window.getNfeQtdBatch)  qtdNfe  = window.getNfeQtdBatch(todasNfs)  || {}; }catch(e){}
   try{ if(window.getNfeMetaBatch) metaNfe = window.getNfeMetaBatch(todasNfs) || {}; }catch(e){}
-  try{ if(typeof mapaFiguraPorMinuta==='function') figMap = mapaFiguraPorMinuta(null, null, true) || {}; }catch(e){ figMap = {}; }
+  try{ if(typeof mapaFiguraPorMinuta==='function') figMap = mapaFiguraPorMinuta(null, null, rzModo) || {}; }catch(e){ figMap = {}; }
   const figDe = min => (min && String(min) in figMap && typeof minutaFiguraSvg==='function')
     ? minutaFiguraSvg(figMap[String(min)], 'rz-min-fig') : '';
   const cmpMin = (a,b)=>String(a).localeCompare(String(b), undefined, {numeric:true, sensitivity:'base'});
@@ -6037,13 +6051,13 @@ function buildRomaneioHTML(procsFiltrados, tituloFiltro, hideExpedidos){
       }
       const vol = qtdNfe[nf] || 0;
       total += vol;
-      const cnpj = mn.cnpj ? window.fmtCnpjCpf(mn.cnpj) : '';
-      const linha = { nf:esc(nf), dest:esc(dest)||'—', cnpj:esc(cnpj), cidade:esc(cidade)||'—', uf:esc(uf)||'—', vol: vol?fmtNum(vol):'—' };
-      const mid = m ? String(m.id||'') : '';
+      const linha = { nf:esc(nf), dest:esc(dest)||'—', cidade:esc(cidade)||'—', uf:esc(uf)||'—', vol: vol?fmtNum(vol):'—' };
+      // bloco = minuta (normal) ou CNPJ da loja dentro do processo
+      const mid = porCnpj ? cnpjNf(nf) : (m ? String(m.id||'') : '');
       if(mid) (porMin[mid] = porMin[mid] || []).push(linha); else semMin.push(linha);
     });
     grandTotal += total; totalNfs += nfs.length;
-    procInfo.push({ proc:esc(p.codigo), coletaEm:`${String(p.dia).padStart(2,'0')}/${String(p.mes).padStart(2,'0')}/${p.ano}`, prazo:fmtDate(prazoDate(p)), total:fmtNum(total) });
+    procInfo.push({ proc:esc(p.codigo), coletaEm:`${String(p.dia).padStart(2,'0')}/${String(p.mes).padStart(2,'0')}/${p.ano}`, total:fmtNum(total) });
     Object.keys(porMin).sort(cmpMin).forEach(mid=>{
       blocos.push({ pi, ord:blocos.length, minuta:esc(mid), fig:figDe(mid), linhas:porMin[mid] });
     });
@@ -6056,10 +6070,10 @@ function buildRomaneioHTML(procsFiltrados, tituloFiltro, hideExpedidos){
   try{ const o = document.getElementById('printOrient'); if(o) orient = o.value; }catch(e){}
 
   const dados = {
-    procs: procInfo, blocos, orient,
+    procs: procInfo, blocos, orient, rotulo: porCnpj ? 'CNPJ' : 'Minuta', porCnpj,
     grandTotal: fmtNum(grandTotal),
     header: `<div class="pr-header"><div><h1>Romaneio por Cidade</h1>
-      <div class="pr-sub">${esc(tituloFiltro)} · ${procInfo.length} processo(s) · ${totalNfs} NF(s) · ${blocos.filter(b=>b.minuta!=='—').length} minuta(s) · gerado em ${new Date().toLocaleString('pt-BR')}</div></div></div>`
+      <div class="pr-sub">${esc(tituloFiltro)} · ${procInfo.length} processo(s) · ${totalNfs} NF(s) · ${blocos.filter(b=>b.minuta!=='—').length} ${porCnpj ? 'CNPJ(s)' : 'minuta(s)'} · gerado em ${new Date().toLocaleString('pt-BR')}</div></div></div>`
   };
   const json = JSON.stringify(dados).replace(/</g,'\\u003c');
   return `<div id="rzOut"></div>
@@ -6078,9 +6092,9 @@ function buildRomaneioHTML(procsFiltrados, tituloFiltro, hideExpedidos){
 // não pode depender de nada de fora — os textos já vêm escapados).
 function rzRenderTabela(RZ, blocos){
   var bl = blocos.slice().sort(function(a,b){ return a.ord-b.ord; });
-  var cols = '<colgroup><col style="width:8%"><col style="width:11%"><col style="width:8%"><col style="width:6%">'
-    + '<col style="width:7%"><col style="width:27%"><col style="width:14%"><col style="width:4%"><col style="width:6%"><col style="width:9%"></colgroup>';
-  var head = '<thead><tr><th>Coleta em</th><th>Processo</th><th>Prazo</th><th>NF</th><th>Minuta</th>'
+  var cols = '<colgroup><col style="width:8%"><col style="width:11%"><col style="width:6%">'
+    + '<col style="width:17%"><col style="width:25%"><col style="width:14%"><col style="width:4%"><col style="width:6%"><col style="width:9%"></colgroup>';
+  var head = '<thead><tr><th>Coleta em</th><th>Processo</th><th>NF</th><th>' + (RZ.rotulo || 'Minuta') + '</th>'
     + '<th>Destinatário</th><th>Cidade</th><th>UF</th><th>Vol.</th>'
     + '<th class="rz-total-head">Total<br><span>' + RZ.grandTotal + '</span></th></tr></thead>';
   var body = '';
@@ -6100,17 +6114,17 @@ function rzRenderTabela(RZ, blocos){
           var tds = '';
           if(primeira){
             tds += '<td rowspan="'+nProc+'" class="rz-center">'+pr.coletaEm+'</td>'
-                 + '<td rowspan="'+nProc+'" class="rz-proc">'+pr.proc+'</td>'
-                 + '<td rowspan="'+nProc+'" class="rz-center">'+pr.prazo+'</td>';
+                 + '<td rowspan="'+nProc+'" class="rz-proc">'+pr.proc+'</td>';
           }
           tds += '<td class="rz-center">'+L[r].nf+'</td>';
-          if(r===0) tds += '<td rowspan="'+n+'" class="rz-center rz-min"><div class="rz-min-num">'+b.minuta+'</div>'+(b.fig||'')+'</td>';
-          tds += '<td>'+L[r].dest+(L[r].cnpj ? '<div class="pr-cnpj">'+L[r].cnpj+'</div>' : '')+'</td>';
+          if(r===0) tds += '<td rowspan="'+n+'" class="rz-center rz-min'+(RZ.porCnpj?' rz-min-cnpj':'')+'"><div class="rz-min-num">'+b.minuta+'</div>'+(b.fig||'')+'</td>';
+          tds += '<td>'+L[r].dest+'</td>';
           if(r===c) tds += '<td rowspan="'+(d-c)+'">'+L[r].cidade+'</td><td rowspan="'+(d-c)+'" class="rz-center">'+L[r].uf+'</td>';
           tds += '<td class="rz-center">'+L[r].vol+'</td>';
           if(primeira) tds += '<td rowspan="'+nProc+'" class="rz-total">'+pr.total+'</td>';
           primeira = false;
-          body += '<tr>'+tds+'</tr>';
+          // borda grossa no início de cada minuta/CNPJ
+          body += '<tr'+(r===0 && c===0 ? ' class="rz-bloco"' : '')+'>'+tds+'</tr>';
         }
         c = d;
       }
@@ -6266,6 +6280,9 @@ function relatorioPrintCss(){
     .pr-romaneio td{word-wrap:break-word;}
     .pr-romaneio tr{page-break-inside:avoid;}
     .pr-romaneio .rz-min-num{font-weight:700;}
+    .pr-romaneio .rz-min-cnpj .rz-min-num{font-size:8.5px;white-space:nowrap;}
+    .pr-romaneio tr.rz-bloco > td{border-top:2.5px solid #000;}
+    .pr-romaneio tbody tr:first-child > td{border-top:2.5px solid #000;}
     .pr-romaneio .rz-min-fig{display:block;width:3.2mm;height:3.2mm;margin:1px auto 0;}
     .pr-romaneio thead{display:table-header-group;}
     .pr-cnpj{font-size:8.5px;color:#444;margin-top:1px;white-space:nowrap;}
