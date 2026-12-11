@@ -1288,6 +1288,7 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
         <option value="cnpj">CNPJ</option>
       </select>
       <button class="btn-primary" id="printRomaneioBtn">📋 Romaneio por Cidade</button>
+      <button class="btn-primary" id="printResumoQtdBtn" title="Só as quantidades por processo (notas, itens, minutas, CNPJs e status), sem listar as notas">🔢 Resumo de Quantidades</button>
       <span class="msg" id="printMsg"></span>
     </div>
   </div>
@@ -5994,6 +5995,101 @@ function buildPrintHTML(procsFiltrados, tituloFiltro, hideExpedidos){
   return html;
 }
 
+// ── RESUMO DE QUANTIDADES ─────────────────────────────────────────────────
+// Mesmo filtro/opções dos demais relatórios, mas sem listar as notas: uma
+// linha por processo com as contagens, subtotal por dia de coleta e total geral.
+function buildResumoQtdHTML(procsFiltrados, tituloFiltro, hideExpedidos){
+  if(!procsFiltrados || !procsFiltrados.length) return null;
+  const fmtN = n => (n%1===0 ? n : n.toFixed(2)).toLocaleString('pt-BR');
+  const cnpjNf = nf => (typeof cnpjDaNf==='function') ? cnpjDaNf(nf) : '';
+  let qtdNfe = {};
+  try{ if(window.getNfeQtdBatch) qtdNfe = window.getNfeQtdBatch([...new Set(procsFiltrados.flatMap(p=>p.nfs))]) || {}; }catch(e){}
+
+  const linhas = [];
+  procsFiltrados.forEach(p=>{
+    let nfs = [...p.nfs];
+    if(hideExpedidos) nfs = nfs.filter(nf=>getStatusNf(p,nf)!=='EXPEDIDA');
+    if(!nfs.length) return;
+    const st = {}; SEP_ORDER.forEach(k=>st[k]=0);
+    nfs.forEach(nf=>st[getStatusNf(p,nf)]++);
+    const minutas = new Set(nfs.map(nf=>nfToMinuta[nf] ? String(nfToMinuta[nf].id||'') : '').filter(Boolean));
+    const cnpjs   = new Set(nfs.map(cnpjNf).filter(Boolean));
+    const info = prazoInfo(p);
+    linhas.push({
+      p, dk: dateKey(p.dia,p.mes,p.ano),
+      nfs: nfs.length,
+      comMin: nfs.filter(nf=>nfToMinuta[nf]).length,
+      minutas: minutas.size, cnpjs: cnpjs.size, setMin: minutas, setCnpj: cnpjs,
+      itens: nfs.reduce((s,nf)=>s+(qtdNfe[nf]||0),0),
+      st, prazo: fmtDate(prazoDate(p)), situ: info.cls
+    });
+  });
+  if(!linhas.length) return null;
+  linhas.sort((a,b)=> a.dk.localeCompare(b.dk) || a.p.codigo.localeCompare(b.p.codigo));
+
+  const soma = arr => {
+    // minutas e CNPJs: conta cada um UMA vez, mesmo que apareça em mais de um processo
+    const t = {nfs:0, comMin:0, itens:0, st:{}}, sm = new Set(), sc = new Set();
+    SEP_ORDER.forEach(k=>t.st[k]=0);
+    arr.forEach(l=>{ t.nfs+=l.nfs; t.comMin+=l.comMin; t.itens+=l.itens; l.setMin.forEach(x=>sm.add(x)); l.setCnpj.forEach(x=>sc.add(x)); SEP_ORDER.forEach(k=>t.st[k]+=l.st[k]); });
+    t.minutas = sm.size; t.cnpjs = sc.size;
+    return t;
+  };
+  const SITU = { vencido:'<strong style="color:#C0392B;">VENCIDO</strong>', hoje:'<strong style="color:#B5790A;">VENCE HOJE</strong>', concluido:'<strong style="color:#1E8E5A;">EXPEDIDA</strong>', ok:'no prazo' };
+  const stCols = SEP_ORDER.filter(k=>!(hideExpedidos && k==='EXPEDIDA'));
+  const celSt = st => stCols.map(k=>`<td class="rq-n">${st[k]||'—'}</td>`).join('');
+  const cab = `<tr><th>Coleta</th><th>Processo</th><th>Prazo</th><th>Situação</th><th>NFs</th><th>Itens</th><th>Minutas</th><th>NFs c/ minuta</th><th>CNPJs (lojas)</th>`
+    + stCols.map(k=>`<th><span class="st-print" style="background:${SEP_STATUS[k].cor}; color:${SEP_STATUS[k].txt};">${SEP_STATUS[k].label}</span></th>`).join('') + `</tr>`;
+
+  const geral = soma(linhas);
+  const agoraStr = new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  let html = `<style>@page{size:A4 landscape;margin:10mm;}</style>
+    <div class="pr-header">
+      <div>
+        <h1>Resumo de Quantidades — Mattel</h1>
+        <div class="pr-sub">${tituloFiltro}${hideExpedidos ? ' · (sem notas expedidas)' : ''}</div>
+      </div>
+      <div class="pr-sub">Emitido em ${agoraStr}</div>
+    </div>
+    <div class="rq-cards">
+      <div><span>Processos</span><b>${linhas.length}</b></div>
+      <div><span>Notas fiscais</span><b>${geral.nfs}</b></div>
+      <div><span>Itens</span><b>${fmtN(geral.itens)}</b></div>
+      <div><span>Minutas</span><b>${geral.minutas}</b></div>
+      <div><span>CNPJs (lojas)</span><b>${geral.cnpjs}</b></div>
+      ${stCols.map(k=>`<div><span>${SEP_STATUS[k].label}</span><b>${geral.st[k]}</b></div>`).join('')}
+    </div>
+    <table class="rq-tab"><thead>${cab}</thead><tbody>`;
+
+  const dias = [...new Set(linhas.map(l=>l.dk))];
+  dias.forEach(dk=>{
+    const doDia = linhas.filter(l=>l.dk===dk);
+    const [a,m,d] = dk.split('-');
+    doDia.forEach((l,i)=>{
+      html += `<tr>${i===0 ? `<td rowspan="${doDia.length + (doDia.length>1?1:0)}" class="rq-dia">${d}/${m}/${a}</td>` : ''}
+        <td class="rq-proc">${l.p.codigo}</td><td class="rq-c">${l.prazo}</td><td class="rq-c">${SITU[l.situ]||''}</td>
+        <td class="rq-n"><b>${l.nfs}</b></td><td class="rq-n">${fmtN(l.itens)}</td><td class="rq-n">${l.minutas||'—'}</td>
+        <td class="rq-n">${l.comMin||'—'}</td><td class="rq-n">${l.cnpjs||'—'}</td>${celSt(l.st)}</tr>`;
+    });
+    if(doDia.length>1){
+      const t = soma(doDia);
+      html += `<tr class="rq-sub"><td colspan="3">Subtotal do dia (${doDia.length} processos)</td>
+        <td class="rq-n">${t.nfs}</td><td class="rq-n">${fmtN(t.itens)}</td><td class="rq-n">${t.minutas||'—'}</td>
+        <td class="rq-n">${t.comMin||'—'}</td><td class="rq-n">${t.cnpjs||'—'}</td>${celSt(t.st)}</tr>`;
+    }
+  });
+  html += `<tr class="rq-tot"><td colspan="4">TOTAL GERAL (${linhas.length} processos)</td>
+    <td class="rq-n">${geral.nfs}</td><td class="rq-n">${fmtN(geral.itens)}</td><td class="rq-n">${geral.minutas||'—'}</td>
+    <td class="rq-n">${geral.comMin||'—'}</td><td class="rq-n">${geral.cnpjs||'—'}</td>${celSt(geral.st)}</tr>
+    </tbody></table>
+    <div class="pr-assin">
+      <div>Responsável pela separação</div>
+      <div>Conferente</div>
+      <div>Coordenação de Logística</div>
+    </div>`;
+  return html;
+}
+
 // ── ROMANEIO POR CIDADE ─────────────────────────────────────────────────────
 // Colunas: COLETA_EM, PROCESSO, PRAZO, NF, MINUTA, DESTINATÁRIO, CIDADE, UF,
 // VOLUMES e TOTAL do processo. As notas são agrupadas em BLOCOS por minuta
@@ -6286,6 +6382,20 @@ function relatorioPrintCss(){
     .pr-romaneio .rz-min-fig{display:block;width:3.2mm;height:3.2mm;margin:1px auto 0;}
     .pr-romaneio thead{display:table-header-group;}
     .pr-cnpj{font-size:8.5px;color:#444;margin-top:1px;white-space:nowrap;}
+    .rq-cards{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+    .rq-cards div{border:1px solid #BBB;border-radius:5px;padding:5px 10px;min-width:80px;text-align:center;background:#F7F8FA;}
+    .rq-cards span{display:block;font-size:8.5px;color:#555;text-transform:uppercase;}
+    .rq-cards b{font-size:16px;color:#1A3A6E;}
+    .rq-tab{width:100%;border-collapse:collapse;font-size:10px;}
+    .rq-tab th,.rq-tab td{border:1px solid #999;padding:4px 6px;vertical-align:middle;}
+    .rq-tab th{background:#EEF1F6;color:#1A3A6E;font-size:8.5px;text-transform:uppercase;text-align:center;}
+    .rq-tab .rq-n,.rq-tab .rq-c{text-align:center;}
+    .rq-tab .rq-dia{text-align:center;font-weight:700;background:#F4F7FB;}
+    .rq-tab .rq-proc{font-weight:800;color:#1A3A6E;}
+    .rq-tab tr{page-break-inside:avoid;}
+    .rq-tab thead{display:table-header-group;}
+    .rq-tab .rq-sub td{background:#EEF1F6;font-weight:700;}
+    .rq-tab .rq-tot td{background:#1A3A6E;color:#fff;font-weight:800;font-size:11px;}
     .pr-resumo{font-size:10px;color:#333;margin-bottom:10px;border:1px solid #DDD;border-radius:4px;padding:6px 8px;background:#F7F8FA;}
     .pr-assin{margin-top:26px;display:flex;gap:40px;}
     .pr-assin div{flex:1;border-top:1px solid #666;padding-top:4px;font-size:10px;text-align:center;color:#444;}
@@ -6312,6 +6422,18 @@ document.getElementById('printBtn').addEventListener('click', ()=>{
   if(erro){ msg.textContent=erro; msg.className='msg err'; return; }
   const hideExp = document.getElementById('printHideExp').checked;
   const html = buildPrintHTML(filtrados, titulo, hideExp);
+  if(!html){ msg.textContent = hideExp ? 'Nada a exibir (todas as notas do filtro estão expedidas).' : 'Nenhum processo encontrado para esse filtro.'; msg.className='msg err'; return; }
+  abrirImpressaoRelatorio(html);
+});
+
+// ── RESUMO DE QUANTIDADES ──────────────────────────────────────────────────
+document.getElementById('printResumoQtdBtn').addEventListener('click', ()=>{
+  const msg = document.getElementById('printMsg');
+  msg.textContent='';
+  const { filtrados, titulo, erro } = resolverFiltroImpressao();
+  if(erro){ msg.textContent=erro; msg.className='msg err'; return; }
+  const hideExp = document.getElementById('printHideExp').checked;
+  const html = buildResumoQtdHTML(filtrados, titulo, hideExp);
   if(!html){ msg.textContent = hideExp ? 'Nada a exibir (todas as notas do filtro estão expedidas).' : 'Nenhum processo encontrado para esse filtro.'; msg.className='msg err'; return; }
   abrirImpressaoRelatorio(html);
 });
