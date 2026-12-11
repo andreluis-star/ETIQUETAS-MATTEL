@@ -1282,7 +1282,7 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
         <option value="portrait">Retrato</option>
       </select>
       <button class="btn-primary" id="printBtn">Imprimir</button>
-      <label title="No Romaneio por Cidade, agrupa as notas pela minuta ou pelo CNPJ da loja">Romaneio por:</label>
+      <label title="Romaneio por Cidade e Resumo de Quantidades: agrupa as notas pela minuta ou pelo CNPJ da loja">Agrupar por:</label>
       <select id="printRzModo" style="width:auto;">
         <option value="minuta">Minuta</option>
         <option value="cnpj">CNPJ</option>
@@ -6004,6 +6004,14 @@ function buildResumoQtdHTML(procsFiltrados, tituloFiltro, hideExpedidos){
   const cnpjNf = nf => (typeof cnpjDaNf==='function') ? cnpjDaNf(nf) : '';
   let qtdNfe = {};
   try{ if(window.getNfeQtdBatch) qtdNfe = window.getNfeQtdBatch([...new Set(procsFiltrados.flatMap(p=>p.nfs))]) || {}; }catch(e){}
+  // agrupamento interno do processo: minuta (normal) ou CNPJ da loja — mesmo campo do romaneio
+  let porCnpj = false;
+  try{ const sm = document.getElementById('printRzModo'); porCnpj = !!(sm && sm.value==='cnpj'); }catch(e){}
+  let metaNfe = {}, figMap = {};
+  try{ if(window.getNfeMetaBatch) metaNfe = window.getNfeMetaBatch([...new Set(procsFiltrados.flatMap(p=>p.nfs))]) || {}; }catch(e){}
+  try{ if(typeof mapaFiguraPorMinuta==='function') figMap = mapaFiguraPorMinuta(null, null, porCnpj ? 'cnpj' : 'minuta') || {}; }catch(e){}
+  const figDe = k => (k && String(k) in figMap && typeof minutaFiguraSvg==='function') ? minutaFiguraSvg(figMap[String(k)], 'rq-fig') : '';
+  const chaveNf = nf => porCnpj ? cnpjNf(nf) : (nfToMinuta[nf] ? String(nfToMinuta[nf].id||'') : '');
 
   const linhas = [];
   procsFiltrados.forEach(p=>{
@@ -6015,7 +6023,18 @@ function buildResumoQtdHTML(procsFiltrados, tituloFiltro, hideExpedidos){
     const minutas = new Set(nfs.map(nf=>nfToMinuta[nf] ? String(nfToMinuta[nf].id||'') : '').filter(Boolean));
     const cnpjs   = new Set(nfs.map(cnpjNf).filter(Boolean));
     const info = prazoInfo(p);
-    linhas.push({
+    // quantidades internas de cada minuta/CNPJ do processo (sem listar notas)
+    const gm = new Map();
+    nfs.forEach(nf=>{
+      const k = chaveNf(nf);
+      if(!gm.has(k)) gm.set(k, {k, nfs:0, itens:0, lojas:new Set(), cidades:new Set(), st:Object.fromEntries(SEP_ORDER.map(x=>[x,0]))});
+      const g = gm.get(k);
+      g.nfs++; g.itens += (qtdNfe[nf]||0); g.st[getStatusNf(p,nf)]++;
+      const c = cnpjNf(nf); if(c) g.lojas.add(c);
+      const mt = metaNfe[nf] || {}; if(mt.cidade) g.cidades.add(mt.cidade + (mt.uf ? '/'+mt.uf : ''));
+    });
+    const grupos = [...gm.values()].sort((a,b)=> (!a.k) - (!b.k) || String(a.k).localeCompare(String(b.k), undefined, {numeric:true}));
+    linhas.push({ grupos,
       p, dk: dateKey(p.dia,p.mes,p.ano),
       nfs: nfs.length,
       comMin: nfs.filter(nf=>nfToMinuta[nf]).length,
@@ -6051,6 +6070,7 @@ function buildResumoQtdHTML(procsFiltrados, tituloFiltro, hideExpedidos){
       </div>
       <div class="pr-sub">Emitido em ${agoraStr}</div>
     </div>
+    <div class="pr-sub" style="margin:-4px 0 8px;">Quantidades internas por ${porCnpj ? 'CNPJ (loja)' : 'minuta'} abaixo de cada processo.</div>
     <div class="rq-cards">
       <div><span>Processos</span><b>${linhas.length}</b></div>
       <div><span>Notas fiscais</span><b>${geral.nfs}</b></div>
@@ -6061,15 +6081,24 @@ function buildResumoQtdHTML(procsFiltrados, tituloFiltro, hideExpedidos){
     </div>
     <table class="rq-tab"><thead>${cab}</thead><tbody>`;
 
+  const rot = porCnpj ? 'CNPJ' : 'Minuta';
+  const subLinhas = l => l.grupos.map(g=>{
+    const nome = g.k ? `${rot} <b>${g.k}</b>${figDe(g.k)}` : `<i>Sem ${rot.toLowerCase()}</i>`;
+    const onde = [...g.cidades].slice(0,3).join(', ') + (g.cidades.size>3 ? ` +${g.cidades.size-3}` : '');
+    return `<tr class="rq-min"><td colspan="3" class="rq-min-nome">↳ ${nome}${onde ? `<span class="rq-min-onde">${onde}</span>` : ''}</td>
+      <td class="rq-n">${g.nfs}</td><td class="rq-n">${fmtN(g.itens)}</td><td class="rq-n">·</td><td class="rq-n">·</td>
+      <td class="rq-n">${g.lojas.size||'—'}</td>${celSt(g.st)}</tr>`;
+  }).join('');
   const dias = [...new Set(linhas.map(l=>l.dk))];
   dias.forEach(dk=>{
     const doDia = linhas.filter(l=>l.dk===dk);
     const [a,m,d] = dk.split('-');
+    const nLinhasDia = doDia.reduce((s,l)=>s + 1 + l.grupos.length, 0) + (doDia.length>1?1:0);
     doDia.forEach((l,i)=>{
-      html += `<tr>${i===0 ? `<td rowspan="${doDia.length + (doDia.length>1?1:0)}" class="rq-dia">${d}/${m}/${a}</td>` : ''}
+      html += `<tr class="rq-proc-row">${i===0 ? `<td rowspan="${nLinhasDia}" class="rq-dia">${d}/${m}/${a}</td>` : ''}
         <td class="rq-proc">${l.p.codigo}</td><td class="rq-c">${l.prazo}</td><td class="rq-c">${SITU[l.situ]||''}</td>
         <td class="rq-n"><b>${l.nfs}</b></td><td class="rq-n">${fmtN(l.itens)}</td><td class="rq-n">${l.minutas||'—'}</td>
-        <td class="rq-n">${l.comMin||'—'}</td><td class="rq-n">${l.cnpjs||'—'}</td>${celSt(l.st)}</tr>`;
+        <td class="rq-n">${l.comMin||'—'}</td><td class="rq-n">${l.cnpjs||'—'}</td>${celSt(l.st)}</tr>` + subLinhas(l);
     });
     if(doDia.length>1){
       const t = soma(doDia);
@@ -6426,6 +6455,11 @@ function relatorioPrintCss(){
     .rq-tab thead{display:table-header-group;}
     .rq-tab .rq-sub td{background:#EEF1F6;font-weight:700;}
     .rq-tab .rq-tot td{background:#1A3A6E;color:#fff;font-weight:800;font-size:11px;}
+    .rq-tab .rq-proc-row td{border-top:2px solid #1A3A6E;background:#FBFCFE;}
+    .rq-tab .rq-min td{font-size:9px;color:#333;padding:2.5px 6px;}
+    .rq-tab .rq-min-nome{padding-left:16px !important;}
+    .rq-tab .rq-min-onde{color:#777;margin-left:8px;font-size:8.5px;}
+    .rq-tab .rq-fig{height:9px;width:auto;vertical-align:-1px;margin-left:4px;}
     .pr-resumo{font-size:10px;color:#333;margin-bottom:10px;border:1px solid #DDD;border-radius:4px;padding:6px 8px;background:#F7F8FA;}
     .pr-assin{margin-top:26px;display:flex;gap:40px;}
     .pr-assin div{flex:1;border-top:1px solid #666;padding-top:4px;font-size:10px;text-align:center;color:#444;}
