@@ -6263,26 +6263,56 @@ function rzPaginar(RZ){
   });
   med.remove();
 
-  // empacotamento: cada folha pega, na ordem, todo bloco que ainda couber
-  var resto = RZ.blocos.slice();
-  var folhas = [];
-  while(resto.length){
-    var cap = H - folga - hHead - (folhas.length===0 ? hHeader : 0);
-    var usado = 0, pega = [], fica = [];
-    resto.forEach(function(b){
-      if(usado + b._h <= cap){ pega.push(b); usado += b._h; } else fica.push(b);
-    });
-    if(!pega.length){
-      // minuta maior que uma folha inteira: divide as linhas dela
-      var b = fica.shift(); var acum = 0, corte = 0;
-      while(corte < b._rows.length && acum + b._rows[corte] <= cap){ acum += b._rows[corte]; corte++; }
-      if(corte === 0) corte = 1;
-      var p1 = {pi:b.pi, ord:b.ord, minuta:b.minuta, fig:b.fig, linhas:b.linhas.slice(0,corte), _h:acum};
-      var p2 = {pi:b.pi, ord:b.ord+0.5, minuta:b.minuta, fig:b.fig, linhas:b.linhas.slice(corte), _rows:b._rows.slice(corte)};
-      p2._h = p2._rows.reduce(function(s,x){return s+x;},0);
-      pega = [p1]; fica.unshift(p2);
+  // empacotamento POR PROCESSO: o processo inteiro (todas as suas minutas/CNPJs)
+  // é a unidade — fica sempre num bloco só, uma nota abaixo da outra. Cada folha
+  // pega, na ordem, todo processo que ainda couber nela. Só um processo maior que
+  // uma folha inteira é dividido: começa numa folha nova e continua no topo da
+  // seguinte, sem nada no meio.
+  var unidades = [];
+  RZ.blocos.forEach(function(b){
+    var u = unidades.length && unidades[unidades.length-1].pi === b.pi ? unidades[unidades.length-1] : null;
+    if(!u){ u = {pi:b.pi, blocos:[], _h:0}; unidades.push(u); }
+    u.blocos.push(b); u._h += b._h;
+  });
+  // Enche a folha com o começo do processo u; devolve o que sobrou (ou null)
+  function encher(u, cap){
+    var cab = [], h = 0, bl = u.blocos.slice();
+    while(bl.length && h + bl[0]._h <= cap){ h += bl[0]._h; cab.push(bl.shift()); }
+    if(!cab.length && bl.length){
+      // a primeira minuta/CNPJ sozinha não cabe na folha: divide as linhas dela
+      var b = bl.shift(), corte = 0;
+      while(corte < b._rows.length && h + b._rows[corte] <= cap){ h += b._rows[corte]; corte++; }
+      if(corte === 0){ corte = 1; h += b._rows[0]; }
+      cab.push({pi:b.pi, ord:b.ord, minuta:b.minuta, fig:b.fig, linhas:b.linhas.slice(0,corte), _h:h});
+      if(corte < b.linhas.length){
+        var r2 = b._rows.slice(corte);
+        bl.unshift({pi:b.pi, ord:b.ord+0.5, minuta:b.minuta, fig:b.fig, linhas:b.linhas.slice(corte), _rows:r2,
+                    _h:r2.reduce(function(s,x){return s+x;},0)});
+      }
     }
-    folhas.push(pega); resto = fica;
+    var resto = bl.length ? {pi:u.pi, blocos:bl, _h:bl.reduce(function(s,x){return s+x._h;},0)} : null;
+    return {cab:cab, h:h, resto:resto};
+  }
+  var fila = unidades.slice(), folhas = [], cont = null;
+  while(fila.length || cont){
+    var cap = H - folga - hHead - (folhas.length===0 ? hHeader : 0);
+    var pagina = [], usado = 0;
+    if(cont){
+      var rc = encher(cont, cap);
+      pagina = rc.cab; usado = rc.h; cont = rc.resto;
+      if(cont){ folhas.push(pagina); continue; }
+    }
+    var fica = [];
+    fila.forEach(function(u){
+      if(usado + u._h <= cap){ pagina = pagina.concat(u.blocos); usado += u._h; } else fica.push(u);
+    });
+    fila = fica;
+    if(!pagina.length && fila.length){
+      // nenhum processo inteiro cabe numa folha vazia: divide o primeiro
+      var rr = encher(fila.shift(), cap);
+      pagina = rr.cab; cont = rr.resto;
+    }
+    folhas.push(pagina);
   }
 
   out.innerHTML = folhas.map(function(f, i){
