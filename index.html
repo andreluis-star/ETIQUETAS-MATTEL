@@ -6038,6 +6038,10 @@ function buildResumoQtdHTML(procsFiltrados, tituloFiltro, hideExpedidos){
   try{ if(window.getNfeMetaBatch) metaNfe = window.getNfeMetaBatch([...new Set(procsFiltrados.flatMap(p=>p.nfs))]) || {}; }catch(e){}
   try{ if(typeof mapaFiguraPorMinuta==='function') figMap = mapaFiguraPorMinuta(null, null, porCnpj ? 'cnpj' : 'minuta') || {}; }catch(e){}
   const figDe = k => (k && String(k) in figMap && typeof minutaFiguraSvg==='function') ? minutaFiguraSvg(figMap[String(k)], 'rq-fig') : '';
+  // símbolos por CNPJ (os mesmos da etiqueta/romaneio no modo "CNPJ da loja") — usados nas linhas de CNPJ
+  let figMapCnpj = figMap;
+  if(!porCnpj){ try{ figMapCnpj = mapaFiguraPorMinuta(null, null, 'cnpj') || {}; }catch(e){ figMapCnpj = {}; } }
+  const figDeCnpj = k => (k && String(k) in figMapCnpj && typeof minutaFiguraSvg==='function') ? minutaFiguraSvg(figMapCnpj[String(k)], 'rq-fig') : '';
   const chaveNf = nf => porCnpj ? cnpjNf(nf) : (nfToMinuta[nf] ? String(nfToMinuta[nf].id||'') : '');
 
   const linhas = [];
@@ -6115,7 +6119,7 @@ function buildResumoQtdHTML(procsFiltrados, tituloFiltro, hideExpedidos){
   const rot = porCnpj ? 'CNPJ' : 'Minuta';
   const subLinhas = l => l.grupos.map(g=>{
     const nome = !g.k ? `<i>Sem minuta e sem CNPJ</i>`
-      : g.tipo === 'cnpj' ? `CNPJ <b>${g.k}</b>${porCnpj ? figDe(g.k) : ''}`
+      : g.tipo === 'cnpj' ? `CNPJ <b>${g.k}</b>${figDeCnpj(g.k)}`
       : `Minuta <b>${g.k}</b>${figDe(g.k)}`;
     const cli = [...g.clientes];
     const cliTxt = cli.length ? esc(cli[0]) + (cli.length>1 ? ` +${cli.length-1}` : '') : '';
