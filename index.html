@@ -2456,6 +2456,27 @@ function printResumo() {
   const title = resumoView === 'sku' ? 'Resumo por SKU'
     : resumoView === 'sku_total' ? 'Resumo por SKU (consolidado)'
     : 'Resumo por Nota Fiscal';
+  // Identificação que vai no topo de TODAS as folhas: as minutas das NFs do
+  // resumo; NF sem minuta entra pelo CNPJ da loja (no modo "CNPJ da loja", só CNPJ)
+  let minCargas = {};
+  if (window.CargasDB && window.CargasDB.listMinutas) {
+    try { window.CargasDB.listMinutas().forEach(m=>(m.nfs||[]).forEach(nf=>{ minCargas[nf] = m.id; })); } catch(e){}
+  }
+  const mins = new Set(), cnpjs = new Set();
+  [...nfsFiltro].forEach(nf=>{
+    const m = modoCnpj() ? '' : (minCargas[nf] || nfMinutas[nf] || '');
+    if (m) { mins.add(String(m)); return; }
+    const c = cnpjDaNf(nf); if (c) cnpjs.add(c);
+  });
+  const ordN = a => [...a].sort((x,y)=>x.localeCompare(y,undefined,{numeric:true}));
+  const ident = (lbl, set) => {
+    if (!set.size) return '';
+    const l = ordN(set);
+    return `${lbl} ${l.slice(0,6).join(' · ')}${l.length>6 ? ` (+${l.length-6})` : ''}`;
+  };
+  const idTopo = [ident(mins.size>1?'MINUTAS':'MINUTA', mins), ident(cnpjs.size>1?'CNPJs':'CNPJ', cnpjs)].filter(Boolean).join('   |   ') || title;
+  const cssStr = t => '"' + String(t).replace(/\\/g,'\\\\').replace(/"/g,'\\"') + '"';
+
   let body = `<h1>${title}</h1>`;
   if (resumoView === 'sku') {
     const data = skuSummaryData(nfsFiltro);
@@ -2475,7 +2496,9 @@ function printResumo() {
   } else {
     const data = notaSummaryData(nfsFiltro);
     for (const d of data) {
-      body += `<div class="nf-page"><h2>NF ${esc(d.nf)}${d.minuta ? ' · Minuta '+esc(d.minuta) : ''}</h2>
+      const minNf = minCargas[d.nf] || d.minuta || '';
+      const idNf = (!modoCnpj() && minNf) ? ' · Minuta '+esc(minNf) : (cnpjDaNf(d.nf) ? ' · CNPJ '+esc(cnpjDaNf(d.nf)) : '');
+      body += `<div class="nf-page"><h2>NF ${esc(d.nf)}${idNf}</h2>
         <p class="meta">${esc(d.meta.dest||'')} · ${esc(d.meta.cidade||'')}${d.meta.uf?' / '+esc(d.meta.uf):''} · ${d.items.length} iten(s) · ${d.total%1===0?d.total:d.total.toFixed(2)} un.</p>
         <table><thead><tr><th>Código</th><th>Descrição</th><th>Qtd</th></tr></thead><tbody>`;
       for (const it of d.items) {
@@ -2498,7 +2521,11 @@ function printResumo() {
     .nf-page{padding-top:6mm}
     .nf-page + .nf-page{page-break-before:always;break-before:page}
     tr{page-break-inside:avoid}
-    @page{size:A4 ${orient};margin:12mm}`;
+    @page{size:A4 ${orient};margin:16mm 12mm 14mm 12mm;
+      @top-left{content:${cssStr(idTopo)};font:700 11pt Arial,sans-serif;color:#000;vertical-align:bottom;padding-bottom:2mm;}
+      @top-right{content:${cssStr(title)};font:9pt Arial,sans-serif;color:#555;vertical-align:bottom;padding-bottom:2mm;}
+      @bottom-right{content:"Folha " counter(page) " de " counter(pages);font:9pt Arial,sans-serif;color:#333;}
+    }`;
   const win = window.open('','_blank');
   win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title}</title>
     <style>${css}</style></head><body>${body}
@@ -6026,14 +6053,19 @@ function buildResumoQtdHTML(procsFiltrados, tituloFiltro, hideExpedidos){
     // quantidades internas de cada minuta/CNPJ do processo (sem listar notas)
     const gm = new Map();
     nfs.forEach(nf=>{
-      const k = chaveNf(nf);
-      if(!gm.has(k)) gm.set(k, {k, nfs:0, itens:0, lojas:new Set(), cidades:new Set(), st:Object.fromEntries(SEP_ORDER.map(x=>[x,0]))});
-      const g = gm.get(k);
+      let k = chaveNf(nf), tipo = porCnpj ? 'cnpj' : 'minuta';
+      if(!k && !porCnpj){ const c = cnpjNf(nf); if(c){ k = c; tipo = 'cnpj'; } } // sem minuta → agrupa pelo CNPJ da loja
+      const gk = tipo + ':' + k;
+      if(!gm.has(gk)) gm.set(gk, {k, tipo, nfs:0, itens:0, lojas:new Set(), cidades:new Set(), clientes:new Set(), st:Object.fromEntries(SEP_ORDER.map(x=>[x,0]))});
+      const g = gm.get(gk);
       g.nfs++; g.itens += (qtdNfe[nf]||0); g.st[getStatusNf(p,nf)]++;
       const c = cnpjNf(nf); if(c) g.lojas.add(c);
       const mt = metaNfe[nf] || {}; if(mt.cidade) g.cidades.add(mt.cidade + (mt.uf ? '/'+mt.uf : ''));
+      if(mt.dest) g.clientes.add(mt.dest);
     });
-    const grupos = [...gm.values()].sort((a,b)=> (!a.k) - (!b.k) || String(a.k).localeCompare(String(b.k), undefined, {numeric:true}));
+    // minutas primeiro, depois CNPJs (notas sem minuta) e por último o que não tem nenhum dos dois
+    const ordTipo = g => !g.k ? 2 : (g.tipo === (porCnpj ? 'cnpj' : 'minuta') ? 0 : 1);
+    const grupos = [...gm.values()].sort((a,b)=> ordTipo(a) - ordTipo(b) || String(a.k).localeCompare(String(b.k), undefined, {numeric:true}));
     linhas.push({ grupos,
       p, dk: dateKey(p.dia,p.mes,p.ano),
       nfs: nfs.length,
@@ -6055,10 +6087,10 @@ function buildResumoQtdHTML(procsFiltrados, tituloFiltro, hideExpedidos){
     return t;
   };
   const SITU = { vencido:'<strong style="color:#C0392B;">VENCIDO</strong>', hoje:'<strong style="color:#B5790A;">VENCE HOJE</strong>', concluido:'<strong style="color:#1E8E5A;">EXPEDIDA</strong>', ok:'no prazo' };
-  const stCols = SEP_ORDER.filter(k=>!(hideExpedidos && k==='EXPEDIDA'));
+  const stCols = []; // colunas de status retiradas deste relatório
   const celSt = st => stCols.map(k=>`<td class="rq-n">${st[k]||'—'}</td>`).join('');
   const cab = `<tr><th>Coleta</th><th>Processo</th><th>Prazo</th><th>Situação</th><th>NFs</th><th>Itens</th><th>Minutas</th><th>NFs c/ minuta</th><th>CNPJs (lojas)</th>`
-    + stCols.map(k=>`<th><span class="st-print" style="background:${SEP_STATUS[k].cor}; color:${SEP_STATUS[k].txt};">${SEP_STATUS[k].label}</span></th>`).join('') + `</tr>`;
+    + `</tr>`;
 
   const geral = soma(linhas);
   const agoraStr = new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -6070,22 +6102,25 @@ function buildResumoQtdHTML(procsFiltrados, tituloFiltro, hideExpedidos){
       </div>
       <div class="pr-sub">Emitido em ${agoraStr}</div>
     </div>
-    <div class="pr-sub" style="margin:-4px 0 8px;">Quantidades internas por ${porCnpj ? 'CNPJ (loja)' : 'minuta'} abaixo de cada processo.</div>
+    <div class="pr-sub" style="margin:-4px 0 8px;">Quantidades internas por ${porCnpj ? 'CNPJ (loja)' : 'minuta (notas sem minuta aparecem pelo CNPJ da loja)'} abaixo de cada processo.</div>
     <div class="rq-cards">
       <div><span>Processos</span><b>${linhas.length}</b></div>
       <div><span>Notas fiscais</span><b>${geral.nfs}</b></div>
       <div><span>Itens</span><b>${fmtN(geral.itens)}</b></div>
       <div><span>Minutas</span><b>${geral.minutas}</b></div>
       <div><span>CNPJs (lojas)</span><b>${geral.cnpjs}</b></div>
-      ${stCols.map(k=>`<div><span>${SEP_STATUS[k].label}</span><b>${geral.st[k]}</b></div>`).join('')}
     </div>
     <table class="rq-tab"><thead>${cab}</thead><tbody>`;
 
   const rot = porCnpj ? 'CNPJ' : 'Minuta';
   const subLinhas = l => l.grupos.map(g=>{
-    const nome = g.k ? `${rot} <b>${g.k}</b>${figDe(g.k)}` : `<i>Sem ${rot.toLowerCase()}</i>`;
+    const nome = !g.k ? `<i>Sem minuta e sem CNPJ</i>`
+      : g.tipo === 'cnpj' ? `CNPJ <b>${g.k}</b>${porCnpj ? figDe(g.k) : ''}`
+      : `Minuta <b>${g.k}</b>${figDe(g.k)}`;
+    const cli = [...g.clientes];
+    const cliTxt = cli.length ? esc(cli[0]) + (cli.length>1 ? ` +${cli.length-1}` : '') : '';
     const onde = [...g.cidades].slice(0,3).join(', ') + (g.cidades.size>3 ? ` +${g.cidades.size-3}` : '');
-    return `<tr class="rq-min"><td colspan="3" class="rq-min-nome">↳ ${nome}${onde ? `<span class="rq-min-onde">${onde}</span>` : ''}</td>
+    return `<tr class="rq-min"><td colspan="3" class="rq-min-nome">↳ ${nome}${cliTxt ? `<span class="rq-min-cli">${cliTxt}</span>` : ''}${onde ? `<span class="rq-min-onde">${onde}</span>` : ''}</td>
       <td class="rq-n">${g.nfs}</td><td class="rq-n">${fmtN(g.itens)}</td><td class="rq-n">·</td><td class="rq-n">·</td>
       <td class="rq-n">${g.lojas.size||'—'}</td>${celSt(g.st)}</tr>`;
   }).join('');
@@ -6459,6 +6494,7 @@ function relatorioPrintCss(){
     .rq-tab .rq-min td{font-size:9px;color:#333;padding:2.5px 6px;}
     .rq-tab .rq-min-nome{padding-left:16px !important;}
     .rq-tab .rq-min-onde{color:#777;margin-left:8px;font-size:8.5px;}
+    .rq-tab .rq-min-cli{font-weight:700;color:#1A3A6E;margin-left:8px;}
     .rq-tab .rq-fig{height:9px;width:auto;vertical-align:-1px;margin-left:4px;}
     .pr-resumo{font-size:10px;color:#333;margin-bottom:10px;border:1px solid #DDD;border-radius:4px;padding:6px 8px;background:#F7F8FA;}
     .pr-assin{margin-top:26px;display:flex;gap:40px;}
