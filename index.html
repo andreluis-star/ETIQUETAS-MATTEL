@@ -671,6 +671,8 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
 #printArea .pr-romaneio th{background:#EEF1F6; color:#1A3A6E; font-size:8.5px; text-transform:uppercase; text-align:center;}
 #printArea .pr-romaneio .rz-center{text-align:center;}
 #printArea .pr-romaneio .rz-proc{font-weight:800; color:#1A3A6E; text-align:center;}
+#printArea .pr-romaneio .rz-semxml{font-size:8px;font-weight:700;color:#B5520A;font-style:italic;white-space:nowrap;}
+#printArea .rz-semxml-aviso{color:#B5520A !important;font-weight:700;}
 #printArea .pr-romaneio .rz-total{font-weight:800; text-align:center; background:#F4F7FB; color:#1A3A6E; font-size:11px;}
 #printArea .pr-romaneio .rz-total-head{background:#1A3A6E; color:#fff;}
 #printArea .pr-romaneio .rz-total-head span{font-size:12px; font-weight:800;}
@@ -6086,10 +6088,12 @@ function buildResumoQtdHTML(procsFiltrados, tituloFiltro, hideExpedidos){
       comMin: nfs.filter(nf=>nfToMinuta[nf]).length,
       minutas: minutas.size, cnpjs: cnpjs.size, setMin: minutas, setCnpj: cnpjs,
       itens: nfs.reduce((s,nf)=>s+(qtdNfe[nf]||0),0),
+      semXml: nfs.filter(nf=>!(nf in qtdNfe)).length,
       st, prazo: fmtDate(prazoDate(p)), situ: info.cls
     });
   });
   if(!linhas.length) return null;
+  window._rzNfsSemXml = [...new Set(linhas.flatMap(l=>{ let n=[...l.p.nfs]; if(hideExpedidos) n=n.filter(nf=>getStatusNf(l.p,nf)!=='EXPEDIDA'); return n.filter(nf=>!(nf in qtdNfe)); }))];
   linhas.sort((a,b)=> a.dk.localeCompare(b.dk) || a.p.codigo.localeCompare(b.p.codigo));
 
   const soma = arr => {
@@ -6117,6 +6121,7 @@ function buildResumoQtdHTML(procsFiltrados, tituloFiltro, hideExpedidos){
       <div class="pr-sub">Emitido em ${agoraStr}</div>
     </div>
     <div class="pr-sub" style="margin:-4px 0 8px;">Quantidades internas por ${porCnpj ? 'CNPJ (loja)' : 'minuta (notas sem minuta aparecem pelo CNPJ da loja)'} abaixo de cada processo.</div>
+    ${window._rzNfsSemXml.length ? `<div class="pr-sub rq-semxml" style="font-size:10px;margin-bottom:8px;">⚠ ${window._rzNfsSemXml.length} NF(s) sem XML importado no Conversor — itens não calculados para elas.</div>` : ''}
     <div class="rq-cards">
       <div><span>Processos</span><b>${linhas.length}</b></div>
       <div><span>Notas fiscais</span><b>${geral.nfs}</b></div>
@@ -6146,7 +6151,7 @@ function buildResumoQtdHTML(procsFiltrados, tituloFiltro, hideExpedidos){
     doDia.forEach((l,i)=>{
       html += `<tr class="rq-proc-row">${i===0 ? `<td rowspan="${nLinhasDia}" class="rq-dia">${d}/${m}/${a}</td>` : ''}
         <td class="rq-proc">${l.p.codigo}</td><td class="rq-c">${l.prazo}</td><td class="rq-c">${SITU[l.situ]||''}</td>
-        <td class="rq-n"><b>${l.nfs}</b></td><td class="rq-n">${fmtN(l.itens)}</td><td class="rq-n">${l.minutas||'—'}</td>
+        <td class="rq-n"><b>${l.nfs}</b></td><td class="rq-n">${l.semXml===l.nfs ? '—' : fmtN(l.itens)}${l.semXml ? `<div class="rq-semxml">${l.semXml} NF sem XML</div>` : ''}</td><td class="rq-n">${l.minutas||'—'}</td>
         <td class="rq-n">${l.comMin||'—'}</td><td class="rq-n">${l.cnpjs||'—'}</td>${celSt(l.st)}</tr>` + subLinhas(l);
     });
     if(doDia.length>1){
@@ -6203,6 +6208,7 @@ function buildRomaneioHTML(procsFiltrados, tituloFiltro, hideExpedidos){
   const cmpMin = (a,b)=>String(a).localeCompare(String(b), undefined, {numeric:true, sensitivity:'base'});
 
   const procInfo = [];   // [{proc, coletaEm, prazo, total}]
+  const nfsSemXml = [];
   const blocos = [];     // [{pi, ord, minuta, fig, linhas:[{nf,dest,cidade,uf,vol}]}]
   let grandTotal = 0, totalNfs = 0;
 
@@ -6212,7 +6218,7 @@ function buildRomaneioHTML(procsFiltrados, tituloFiltro, hideExpedidos){
     if(!nfs.length) return;
     const pi = procInfo.length;
     const porMin = {}, semMin = [];
-    let total = 0;
+    let total = 0, semXml = 0;
     nfs.forEach(nf=>{
       const m = nfToMinuta[nf];
       const mn = metaNfe[nf] || {};
@@ -6223,15 +6229,20 @@ function buildRomaneioHTML(procsFiltrados, tituloFiltro, hideExpedidos){
         if(mm){ cidade = mm[1].trim(); uf = mm[2].toUpperCase(); }
         else cidade = m.cidadeDestino;
       }
+      // o volume vem do XML da NF-e importado no Conversor; sem XML não há como calcular
+      const temXml = nf in qtdNfe;
       const vol = qtdNfe[nf] || 0;
       total += vol;
-      const linha = { nf:esc(nf), dest:esc(dest)||'—', cidade:esc(cidade)||'—', uf:esc(uf)||'—', vol: vol?fmtNum(vol):'—' };
+      if(!temXml){ semXml++; nfsSemXml.push(nf); }
+      const linha = { nf:esc(nf), dest:esc(dest)||'—', cidade:esc(cidade)||'—', uf:esc(uf)||'—',
+                      vol: temXml ? (vol?fmtNum(vol):'0') : '<span class="rz-semxml">sem XML</span>' };
       // bloco = minuta (normal) ou CNPJ da loja dentro do processo
       const mid = porCnpj ? cnpjNf(nf) : (m ? String(m.id||'') : '');
       if(mid) (porMin[mid] = porMin[mid] || []).push(linha); else semMin.push(linha);
     });
     grandTotal += total; totalNfs += nfs.length;
-    procInfo.push({ proc:esc(p.codigo), coletaEm:`${String(p.dia).padStart(2,'0')}/${String(p.mes).padStart(2,'0')}/${p.ano}`, total:fmtNum(total) });
+    procInfo.push({ proc:esc(p.codigo), coletaEm:`${String(p.dia).padStart(2,'0')}/${String(p.mes).padStart(2,'0')}/${p.ano}`,
+      total: (semXml===nfs.length ? '—' : fmtNum(total)) + (semXml ? `<div class="rz-semxml">${semXml} NF sem XML</div>` : '') });
     Object.keys(porMin).sort(cmpMin).forEach(mid=>{
       blocos.push({ pi, ord:blocos.length, minuta:esc(mid), fig:figDe(mid), linhas:porMin[mid] });
     });
@@ -6239,6 +6250,7 @@ function buildRomaneioHTML(procsFiltrados, tituloFiltro, hideExpedidos){
   });
 
   if(!blocos.length) return '';
+  window._rzNfsSemXml = nfsSemXml;
 
   let orient = 'landscape';
   try{ const o = document.getElementById('printOrient'); if(o) orient = o.value; }catch(e){}
@@ -6247,7 +6259,8 @@ function buildRomaneioHTML(procsFiltrados, tituloFiltro, hideExpedidos){
     procs: procInfo, blocos, orient, rotulo: porCnpj ? 'CNPJ' : 'Minuta', porCnpj,
     grandTotal: fmtNum(grandTotal),
     header: `<div class="pr-header"><div><h1>Romaneio por Cidade</h1>
-      <div class="pr-sub">${esc(tituloFiltro)} · ${procInfo.length} processo(s) · ${totalNfs} NF(s) · ${blocos.filter(b=>b.minuta!=='—').length} ${porCnpj ? 'CNPJ(s)' : 'minuta(s)'} · gerado em ${new Date().toLocaleString('pt-BR')}</div></div></div>`
+      <div class="pr-sub">${esc(tituloFiltro)} · ${procInfo.length} processo(s) · ${totalNfs} NF(s) · ${blocos.filter(b=>b.minuta!=='—').length} ${porCnpj ? 'CNPJ(s)' : 'minuta(s)'} · gerado em ${new Date().toLocaleString('pt-BR')}</div>
+      ${nfsSemXml.length ? `<div class="pr-sub rz-semxml-aviso">⚠ ${nfsSemXml.length} NF(s) sem XML importado no Conversor — volume não calculado para elas.</div>` : ''}</div></div>`
   };
   const json = JSON.stringify(dados).replace(/</g,'\\u003c');
   return `<div id="rzOut"></div>
@@ -6477,6 +6490,8 @@ function relatorioPrintCss(){
     .pr-romaneio th{background:#EEF1F6;color:#1A3A6E;font-size:8.5px;text-transform:uppercase;text-align:center;}
     .pr-romaneio .rz-center{text-align:center;}
     .pr-romaneio .rz-proc{font-weight:800;color:#1A3A6E;text-align:center;}
+    .pr-romaneio .rz-semxml{font-size:8px;font-weight:700;color:#B5520A;font-style:italic;white-space:nowrap;}
+    .rz-semxml-aviso{color:#B5520A !important;font-weight:700;}
     .pr-romaneio .rz-total{font-weight:800;text-align:center;background:#F4F7FB;color:#1A3A6E;font-size:11px;}
     .pr-romaneio .rz-total-head{background:#1A3A6E;color:#fff;}
     .pr-romaneio .rz-total-head span{font-size:12px;font-weight:800;}
@@ -6508,6 +6523,7 @@ function relatorioPrintCss(){
     .rq-tab .rq-min td{font-size:9px;color:#333;padding:2.5px 6px;}
     .rq-tab .rq-min-nome{padding-left:16px !important;}
     .rq-tab .rq-min-onde{color:#777;margin-left:8px;font-size:8.5px;}
+    .rq-semxml{font-size:8px;font-weight:700;color:#B5520A;font-style:italic;}
     .rq-tab .rq-min-cli{font-weight:700;color:#1A3A6E;margin-left:8px;}
     .rq-tab .rq-fig{height:9px;width:auto;vertical-align:-1px;margin-left:4px;}
     .pr-resumo{font-size:10px;color:#333;margin-bottom:10px;border:1px solid #DDD;border-radius:4px;padding:6px 8px;background:#F7F8FA;}
@@ -6547,8 +6563,15 @@ document.getElementById('printResumoQtdBtn').addEventListener('click', ()=>{
   const { filtrados, titulo, erro } = resolverFiltroImpressao();
   if(erro){ msg.textContent=erro; msg.className='msg err'; return; }
   const hideExp = document.getElementById('printHideExp').checked;
+  window._rzNfsSemXml = [];
   const html = buildResumoQtdHTML(filtrados, titulo, hideExp);
   if(!html){ msg.textContent = hideExp ? 'Nada a exibir (todas as notas do filtro estão expedidas).' : 'Nenhum processo encontrado para esse filtro.'; msg.className='msg err'; return; }
+  const sx = window._rzNfsSemXml || [];
+  if(sx.length){
+    msg.textContent = `⚠ ${sx.length} NF(s) sem XML no Conversor (volume/itens não calculados): ${sx.slice(0,15).join(', ')}${sx.length>15?' …':''}. Importe os XMLs dessas notas no Conversor de NF-e.`;
+    msg.className = 'msg err';
+  }
+
   abrirImpressaoRelatorio(html);
 });
 
@@ -6559,8 +6582,14 @@ document.getElementById('printRomaneioBtn').addEventListener('click', ()=>{
   const { filtrados, titulo, erro } = resolverFiltroImpressao();
   if(erro){ msg.textContent=erro; msg.className='msg err'; return; }
   const hideExp = document.getElementById('printHideExp').checked;
+  window._rzNfsSemXml = [];
   const html = buildRomaneioHTML(filtrados, titulo, hideExp);
   if(!html){ msg.textContent = hideExp ? 'Nada a exibir (todas as notas do filtro estão expedidas).' : 'Nenhum processo encontrado para esse filtro.'; msg.className='msg err'; return; }
+  const sx = window._rzNfsSemXml || [];
+  if(sx.length){
+    msg.textContent = `⚠ ${sx.length} NF(s) sem XML no Conversor (volume/itens não calculados): ${sx.slice(0,15).join(', ')}${sx.length>15?' …':''}. Importe os XMLs dessas notas no Conversor de NF-e.`;
+    msg.className = 'msg err';
+  }
   abrirImpressaoRelatorio(html, true);
 });
 
