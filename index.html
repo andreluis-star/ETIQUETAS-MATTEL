@@ -2732,7 +2732,7 @@ function printRosto() {
        para o campo nao encolher (o usuario escreve a minuta a mao). */
     .rp-minuta-val{font-size:calc(100pt*max(var(--rp-scale),.7));font-weight:900;line-height:1.05;color:#000;min-height:calc(100pt*max(var(--rp-scale),.7));display:block}
     /* Figura da minuta (a mesma da etiqueta), ao lado do número, na altura das letras */
-    .rp-minuta-val--cnpj{font-size:calc(54pt*max(var(--rp-scale),.7));min-height:calc(54pt*max(var(--rp-scale),.7));letter-spacing:0}
+    .rp-minuta-val--cnpj{font-size:44pt;min-height:44pt;letter-spacing:0;line-height:1.1}
     .rp-minuta-fig{height:.72em;width:.72em;margin-right:.18em;vertical-align:baseline;fill:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     /* Paletes (preenchimento à mão) — dentro do mesmo campo da Minuta, no canto direito, sempre na mesma página */
     .rp-minuta-main{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap}
@@ -2759,7 +2759,17 @@ function printRosto() {
   const win = window.open('','_blank');
   win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Folha Rosto</title>
     <style>${css}</style></head><body>${pages}
-    <script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script>
+    <script>
+    // Modo CNPJ: diminui o CNPJ (com o símbolo) até caber no campo, ao lado de PALETES
+    function caberCnpj(){
+      document.querySelectorAll('.rp-minuta-val--cnpj').forEach(function(el){
+        var box = el.parentNode, pt = 44;
+        while(pt > 16 && el.scrollWidth > box.clientWidth - 4){ pt -= 1; el.style.fontSize = pt + 'pt'; el.style.minHeight = pt + 'pt'; }
+      });
+    }
+    window.onload=function(){ caberCnpj(); setTimeout(function(){ caberCnpj(); window.print(); },300); };
+    window.onbeforeprint = caberCnpj;
+    <\/script>
     </body></html>`);
   win.document.close();
 }
