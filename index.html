@@ -190,15 +190,6 @@ td.qtd{text-align:right;font-weight:600}
 .minuta-input:focus{border-color:var(--accent)}
 .minuta-input.filled{border-color:var(--green);background:rgba(34,197,94,.08)}
 
-/* MD Import panel */
-.md-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px;overflow:hidden}
-.md-panel-head{background:var(--surface2);padding:11px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;border-bottom:1px solid var(--border);user-select:none}
-.md-panel-head:hover{background:rgba(26,58,110,.08)}
-.md-panel-head h3{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
-.md-panel-head .toggle-arrow{font-size:11px;color:var(--muted);transition:transform .2s}
-.md-panel-head .toggle-arrow.open{transform:rotate(180deg)}
-.md-panel-body{padding:16px;display:none}
-.md-panel-body.open{display:block}
 .md-textarea{width:100%;height:130px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 13px;font-size:12px;font-family:monospace;outline:none;resize:vertical;line-height:1.5}
 .md-textarea:focus{border-color:var(--accent)}
 .md-textarea::placeholder{color:var(--muted);font-family:'Segoe UI',system-ui,sans-serif;font-size:13px}
@@ -828,12 +819,11 @@ td.nf{color:var(--accent)}
 .lg-opt:has(input:checked){border-color:var(--accent);background:var(--azul-claro)}
 .lg-opt-sub,.lg-lbl,.label-sort-lbl{font-size:12.5px}
 .lg-opt input{accent-color:var(--accent)}
-#panelMinutas,.md-panel{max-width:none}
 .paginas{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;color:var(--muted);font-size:13px}
 #tabCargas .card,#tabCargas .casos-card,#tabCargas .cal-card,#tabCargas .print-card,#tabCargas .prazos-card,#tabCargas .resumo-cargas,#tabCargas .sync-card,#tabCargas .access-bar,#tabCargas .access-cfg{border-radius:12px;padding:20px}
 #tabCargas .grid-top{display:block;margin:0}
 #tabCargas .card{margin-bottom:16px}
-#tabCargas .card h2,#tabCargas .casos-card h2,#tabCargas .print-card h2,#tabCargas .sync-card h2,.md-panel-head h3,.minuta-panel-head h3,.dash-card h3,#tabRenomear .rn-card h3{font-size:16px;color:var(--accent)}
+#tabCargas .card h2,#tabCargas .casos-card h2,#tabCargas .print-card h2,#tabCargas .sync-card h2,.minuta-panel-head h3,.dash-card h3,#tabRenomear .rn-card h3{font-size:16px;color:var(--accent)}
 #tabCargas .card .sub,#tabCargas .sub{font-size:13px!important}
 #tabCargas textarea{min-height:180px;font-size:13px;border-color:var(--borda-forte)}
 #tabCargas .prazo-date{color-scheme:light}
@@ -1078,38 +1068,6 @@ td.nf{color:var(--accent)}
   <!-- ── TAB: ETIQUETAS ───────────────────────────────────────────────────── -->
   <div id="tabEtiquetas">
 
-    <!-- MD Import panel -->
-    <div class="md-panel">
-      <div class="md-panel-head" onclick="toggleMdPanel()">
-        <h3>Vincular minutas às etiquetas <span style="font-size:13px;color:var(--muted);font-weight:400">copiar e colar do sistema MD</span></h3>
-        <span class="toggle-arrow open" id="mdArrow">▼</span>
-      </div>
-      <div class="md-panel-body open" id="mdPanelBody" >
-        <textarea class="md-textarea" id="mdPasteArea"
-          placeholder="Cole aqui os dados do sistema MD (Ctrl+A → Ctrl+C na tela do sistema e cole aqui)..."></textarea>
-        <div class="md-actions">
-          <button class="btn-primary" onclick="processarMD()">Vincular Minutas</button>
-          <button class="btn-outline" onclick="limparMD()">Limpar</button>
-        </div>
-        <div class="md-result" id="mdResult"></div>
-      </div>
-    </div>
-
-    <!-- Minuta por NF -->
-    <div class="minuta-panel is-collapsed" id="panelMinutas">
-      <div class="minuta-panel-head collapsible-head" onclick="togglePanel('panelMinutas')">
-        <div>
-          <h3>Minuta digitada por nota</h3>
-          <span>Para nota sem minuta no processo. Se o processo já tem minuta, vale a do processo.</span>
-        </div>
-        <span class="chevron">▾</span>
-      </div>
-      <div id="minutaRows" class="collapsible-body">
-        <div class="empty-state" style="padding:28px"><div class="icon" style="font-size:28px"></div>
-          <p>Carregue XMLs para preencher as minutas.</p></div>
-      </div>
-    </div>
-
     <!-- Seletor de geração de etiquetas -->
     <div id="panelEtiquetas">
 <details class="passo" open><summary><b>1. Escolher notas</b><span></span></summary>
@@ -1351,12 +1309,20 @@ td.nf{color:var(--accent)}
       </div>
     </div>
     <div class="card" id="cardMinutas">
-      <h2>Atualizar minutas dos processos</h2>
-      <div class="sub">Cole a tabela de minutas direto da planilha (colunas separadas por tab)</div>
-      <textarea id="minutasInput" placeholder="Cole aqui a tabela de minutas..."></textarea>
+      <h2>Colar minutas</h2>
+      <div class="sub">Cole a tabela do sistema MD ou da planilha. Atualiza de uma vez os processos, as etiquetas, a folha rosto, o romaneio e os relatórios.</div>
+      <textarea id="minutasInput" placeholder="Na tela do sistema: Ctrl+A, Ctrl+C. Depois cole aqui."></textarea>
       <div class="row-btns">
-        <button class="btn-primary" id="processarMinutas">Processar minutas</button>
+        <button class="btn-primary" id="processarMinutas">Vincular minutas</button>
         <span class="msg" id="minutasMsg"></span>
+      </div>
+    </div>
+    <div class="card" id="cardLevarMinutas" style="display:none">
+      <h2>Minutas que estão só nas etiquetas</h2>
+      <div class="sub" id="levarMinutasTxt"></div>
+      <div class="row-btns">
+        <button class="btn-outline" id="levarMinutasBtn">Levar para os processos</button>
+        <span class="msg" id="levarMinutasMsg"></span>
       </div>
     </div>
     <div class="card" id="cardEmbarque">
@@ -1370,6 +1336,21 @@ td.nf{color:var(--accent)}
     </div>
   </div>
   </div><!-- /configSections -->
+
+  <!-- Minuta digitada por nota (só etiquetas) -->
+  <div class="minuta-panel is-collapsed" id="panelMinutas">
+      <div class="minuta-panel-head collapsible-head" onclick="togglePanel('panelMinutas')">
+        <div>
+          <h3>Minuta digitada por nota</h3>
+          <span>Para nota sem minuta no processo. Se o processo já tem minuta, vale a do processo.</span>
+        </div>
+        <span class="chevron">▾</span>
+      </div>
+      <div id="minutaRows" class="collapsible-body">
+        <div class="empty-state" style="padding:28px"><div class="icon" style="font-size:28px"></div>
+          <p>Carregue XMLs para preencher as minutas.</p></div>
+      </div>
+    </div>
 
   <div class="resumo-cargas" id="resumoCargas"></div>
 
@@ -1839,6 +1820,7 @@ async function carregarBancoNotas() {
   } catch(e){ console.warn('Falha ao carregar banco de notas:', e); }
   notasDbCarregado = true;
   if (window.ArvoreRefresh) window.ArvoreRefresh();
+  if (window.RenderLevarMinutas) window.RenderLevarMinutas();
   if (window.CargasRefreshResumo) window.CargasRefreshResumo();
 }
 
@@ -2336,16 +2318,9 @@ function limparPorPeriodo(){
 // ══════════════════════════════════════════════════════════════════════════════
 // MD IMPORT
 // ══════════════════════════════════════════════════════════════════════════════
-function toggleMdPanel() {
-  const body = $('mdPanelBody');
-  const arrow = $('mdArrow');
-  const isOpen = body.classList.contains('open');
-  body.classList.toggle('open', !isOpen);
-  arrow.classList.toggle('open', !isOpen);
-}
-
-function processarMD() {
-  const text = ($('mdPasteArea')||{}).value || '';
+// Grava a minuta também no banco de notas do Conversor. Chamado pela importação
+// única de minutas (tela Minutas). Devolve quantas notas foram vinculadas.
+function vincularMinutasNotas(text) {
   // Suporta quebras de linha \r\n e \n
   const lines = text.split(/\r?\n/);
   let matched = 0;
@@ -2379,24 +2354,11 @@ function processarMD() {
     }
   }
   renderMinutaInputs(); renderLabels(); renderResumo(); renderRosto();
-  const res = $('mdResult');
-  if (matched > 0) {
-    salvarBancoNotas(); // persiste as vinculações feitas em massa
-    res.textContent = `✓ ${matched} nota(s) vinculada(s) automaticamente.`;
-    res.className = 'md-result ok';
-    toast(`✓ ${matched} nota(s) vinculada(s)!`, false);
-  } else {
-    res.textContent = '⚠ Nenhuma nota vinculada. Verifique se os XMLs foram carregados.';
-    res.className = 'md-result warn';
-    toast('⚠ Nenhuma nota vinculada.', true);
-  }
+  if (matched > 0) salvarBancoNotas();
+  return matched;
 }
-
-function limparMD() {
-  $('mdPasteArea').value = '';
-  const res = $('mdResult');
-  res.textContent = ''; res.className = 'md-result';
-}
+// Minutas digitadas/importadas no Conversor: { nf: minuta }
+window.getMinutasNotas = () => Object.fromEntries(Object.entries(nfMinutas).filter(([,m])=>m));
 
 // ══════════════════════════════════════════════════════════════════════════════
 // MINUTAS POR NF
@@ -4325,7 +4287,7 @@ const Layout = (function(){
     resumo:{t:'Resumo de separação', d:'Lista de itens para a equipe separar.', b:['#tabResumo'], rel:['etiquetas'], ao(){ renderResumo(); passos('#panelResumo'); }},
     etiquetas:{t:'Etiquetas de volume', d:'Escolha as notas, confira a ordem e imprima.', b:['#panelEtiquetas','#labelsGrid'], rel:['paletes','rosto','minutas'], ao(){ $('labelsGrid').innerHTML=''; renderLabels(); passos('#panelEtiquetas'); }},
     paletes:{t:'Etiquetas de palete', d:'Numeração dos paletes e endereço do bipador.', b:['#tabIdent'], rel:['etiquetas'], ao(){ idfAbrir(); }},
-    minutas:{t:'Minutas', d:'Importação das minutas para as etiquetas e para os processos.', b:['.md-panel','#panelMinutas','#cardMinutas'], rel:['rosto','romaneio']},
+    minutas:{t:'Minutas', d:'Cole uma vez: a minuta vale para processos, etiquetas e documentos.', b:['#cardMinutas','#cardLevarMinutas','#panelMinutas'], rel:['rosto','romaneio'], ao(){ window.RenderLevarMinutas && RenderLevarMinutas(); }},
     previsao:{t:'Previsão de embarque', d:'Vincula o agendamento ao processo pelo número da minuta ou da nota.', b:['#cardEmbarque'], edita:1, rel:['processos','romaneio']},
     rosto:{t:'Folha rosto', d:'Uma página por minuta, em A4 paisagem.', b:['#tabRosto'], rel:['romaneio'], ao(){ renderRosto(); passos('#panelRosto'); }},
     romaneio:{t:'Romaneio por cidade', d:'Documento de carregamento agrupado por destino.', b:['#printCard','.so-romaneio','.so-rz'], rel:['rosto','relatorios']},
@@ -4435,7 +4397,7 @@ const Layout = (function(){
     const bloqueado = !editar && (TELAS[atual]||{}).edita;
     $('avisoBloq').classList.toggle('oculto', !(bloqueado || (!editar && atual==='minutas')));
     $('avisoBloqTxt').textContent = atual==='minutas'
-      ? 'Edição bloqueada: só a vinculação para as etiquetas está disponível.'
+      ? 'Para colar minutas, libere a edição. Com ela bloqueada, só a minuta digitada por nota está disponível.'
       : 'Esta tela precisa da edição liberada.';
     ['limpezaXml','periodoPanel'].forEach(id=>{ if(atual==='backup') $(id).classList.toggle('oculto', !editar); });
   }
@@ -5201,6 +5163,10 @@ function parseMinutas(text){
       // placaColeta é sempre manual (não vem da planilha) → preserva sempre
       if(antigo.placaColeta) importado.placaColeta = antigo.placaColeta;
       ['destinatario','cidadeDestino','ocorrencia','prevEntrega'].forEach(campo=>{
+        if(!importado[campo] && antigo[campo]) importado[campo] = antigo[campo];
+      });
+      //  • tabela colada com menos colunas: o que não veio nela é mantido.
+      if(cols.length < 23) Object.keys(antigo).forEach(campo=>{
         if(!importado[campo] && antigo[campo]) importado[campo] = antigo[campo];
       });
     }
@@ -6108,7 +6074,8 @@ document.getElementById('processarMinutas').addEventListener('click', async ()=>
   const msg = document.getElementById('minutasMsg');
   if(!txt.trim()){ msg.textContent='Cole algo antes de processar.'; msg.className='msg err'; return; }
   const n = parseMinutas(txt);
-  if(n===0){ msg.textContent='Nenhuma linha reconhecida.'; msg.className='msg err'; return; }
+  const nNotas = vincularMinutasNotas(txt);
+  if(n===0 && nNotas===0){ msg.textContent='Nenhuma linha reconhecida.'; msg.className='msg err'; return; }
   rebuildIndexes();
   // Marca como EXPEDIDA as NFs cujas minutas vieram com ocorrência
   // "1 - ENTREGA REALIZADA NORMALMENTE" (sobrescreve status manual).
@@ -6117,7 +6084,7 @@ document.getElementById('processarMinutas').addEventListener('click', async ()=>
   try{
     await saveMinutas();
     if(expedidas) { try{ await saveProcessos(); }catch(e){} }
-    msg.textContent = `${n} minuta(s) processada(s) e salvas.`
+    msg.textContent = `${n} minuta(s) vinculada(s) aos processos e ${nNotas} nota(s) com XML atualizada(s).`
       + (expedidas ? ` · ${expedidas} nota(s) marcada(s) como EXPEDIDA.` : '');
     msg.className='msg';
     document.getElementById('minutasInput').value='';
@@ -6126,6 +6093,48 @@ document.getElementById('processarMinutas').addEventListener('click', async ()=>
     msg.textContent='Processado, mas houve erro ao salvar.'; msg.className='msg err';
     renderAll();
   }
+});
+
+// ---------- MINUTAS QUE ESTÃO SÓ NAS ETIQUETAS ----------
+// Notas que pertencem a um processo e têm minuta no Conversor, mas não no processo
+// (vinham do antigo campo "só etiquetas"). Nunca altera nota que já tem minuta.
+function minutasSoNasEtiquetas(){
+  const doConversor = window.getMinutasNotas ? window.getMinutasNotas() : {};
+  const lista = [], procs = new Set();
+  Object.values(processos).forEach(p=>p.nfs.forEach(nf=>{
+    const min = String(doConversor[nf]||'').trim();
+    if(/^\d+$/.test(min) && !nfToMinuta[nf]){ lista.push({nf, min}); procs.add(p.codigo); }
+  }));
+  return { lista, procs: procs.size };
+}
+function renderLevarMinutas(){
+  const { lista, procs } = minutasSoNasEtiquetas();
+  document.getElementById('cardLevarMinutas').style.display = (lista.length || document.getElementById('levarMinutasMsg').textContent) ? '' : 'none';
+  document.getElementById('levarMinutasBtn').style.display = lista.length ? '' : 'none';
+  document.getElementById('levarMinutasTxt').textContent = lista.length
+    ? `${lista.length} nota(s), em ${procs} processo(s), têm minuta na etiqueta e aparecem "sem minuta" no processo. Um backup é baixado antes, e nota que já tem minuta no processo não muda.`
+    : 'Todas as minutas das etiquetas já estão nos processos.';
+}
+window.RenderLevarMinutas = renderLevarMinutas;
+document.getElementById('levarMinutasBtn').addEventListener('click', async ()=>{
+  if(!Access.canEdit()){ alert('🔒 Edição bloqueada. Desbloqueie com a senha.'); return; }
+  const msg = document.getElementById('levarMinutasMsg');
+  const { lista, procs } = minutasSoNasEtiquetas();
+  if(!lista.length) return;
+  if(!confirm(`Levar a minuta de ${lista.length} nota(s) para ${procs} processo(s)? Isso grava na base da equipe. Um backup será baixado antes.`)) return;
+  document.getElementById('backupBtn').click();
+  lista.forEach(({nf, min})=>{
+    const meta = (window.getNfeMeta && window.getNfeMeta(nf)) || {};
+    const m = minutas[min] || (minutas[min] = { id:min, nfs:[],
+      destinatario: meta.dest||'', cidadeDestino: (meta.cidade||'') + (meta.uf ? ' - '+meta.uf : '') });
+    if(!m.nfs.includes(nf)) m.nfs.push(nf);
+  });
+  rebuildIndexes();
+  try{
+    await saveMinutas();
+    msg.textContent = `${lista.length} nota(s) atualizada(s) em ${procs} processo(s).`; msg.className='msg';
+  }catch(e){ msg.textContent='Houve erro ao salvar.'; msg.className='msg err'; }
+  renderAll(); renderLevarMinutas();
 });
 
 // Monta cliente/cidade/uf de cada NF (a partir das minutas) e envia ao
