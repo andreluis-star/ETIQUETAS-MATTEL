@@ -6,7 +6,17 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>Conversor de NF-e — Portoexpress</title>
+<title>Portoex Mattel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<script>
+// ┌──────────────────────────────────────────────────────────────────────────┐
+// │ MODO DE TESTE: true  = lê a base real, mas NÃO grava nada no Firebase.   │
+// │                false = funcionamento normal. Troque ao substituir o      │
+// │                        index.html oficial.                               │
+// └──────────────────────────────────────────────────────────────────────────┘
+const MODO_TESTE = false;
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
@@ -41,7 +51,7 @@ header span{font-size:11px;color:var(--muted);display:block;margin-top:1px}
 .divergencia-box .dv-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:180px;overflow-y:auto}
 .divergencia-box .dv-list li{font-size:12px;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:6px 9px}
 .divergencia-box .dv-file{font-weight:700;color:var(--yellow)}
-.drop-zone:hover,.drop-zone.drag-over{border-color:var(--accent);background:rgba(79,110,247,.07)}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--accent);background:rgba(26,58,110,.07)}
 .drop-zone .icon{font-size:36px;margin-bottom:8px}
 .drop-zone h2{font-size:15px;font-weight:600;margin-bottom:4px}
 .drop-zone p{font-size:12px;color:var(--muted)}
@@ -93,7 +103,7 @@ button:active{transform:scale(.97)}
 .idf-pal .c{font-size:11px;color:var(--muted)}
 .idf-pal.cheio{background:var(--surface2)}
 .idf-pal.cheio .c{color:var(--green)}
-.idf-pal.atual{border:2px solid var(--accent);background:rgba(79,110,247,.18)}
+.idf-pal.atual{border:2px solid var(--accent);background:rgba(26,58,110,.18)}
 .idf-pal.aberto{outline:2px dashed var(--yellow);outline-offset:2px}
 .idf-det{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px}
 .idf-det h3{font-size:15px;margin-bottom:8px}
@@ -138,14 +148,14 @@ thead th:hover{color:var(--accent)}
 thead th.sorted .sa{opacity:1;color:var(--accent)}
 .sa{margin-left:3px;opacity:.35}
 tbody tr:not(:last-child) td{border-bottom:1px solid var(--border)}
-tbody tr:hover td{background:rgba(79,110,247,.05)}
+tbody tr:hover td{background:rgba(26,58,110,.05)}
 td{padding:7px 12px;white-space:nowrap}
 td.nf{color:var(--accent);font-weight:700}
 td.cod{font-family:monospace;font-size:12px;color:var(--yellow)}
 td.sku{font-family:monospace;font-size:11px;color:var(--muted)}
 td.item{white-space:normal;max-width:280px}
 td.qtd{text-align:right;font-weight:600}
-.nf-group td{background:rgba(79,110,247,.09);color:var(--accent);font-weight:700;font-size:11px;border-top:2px solid rgba(79,110,247,.3)!important}
+.nf-group td{background:rgba(26,58,110,.09);color:var(--accent);font-weight:700;font-size:11px;border-top:2px solid rgba(26,58,110,.3)!important}
 
 /* File badges */
 .file-badge{display:inline-flex;align-items:center;gap:5px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:11px;color:var(--muted);margin:2px}
@@ -172,7 +182,7 @@ td.qtd{text-align:right;font-weight:600}
 #minutaRows::-webkit-scrollbar-thumb:hover{background:var(--muted)}
 #minutaRows::-webkit-scrollbar-track{background:transparent}
 .minuta-row:last-child{border-bottom:none}
-.minuta-row:hover{background:rgba(79,110,247,.04)}
+.minuta-row:hover{background:rgba(26,58,110,.04)}
 .minuta-nf{font-size:14px;font-weight:700;color:var(--accent)}
 .minuta-dest{font-size:12px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .minuta-loc{font-size:11px;color:var(--muted)}
@@ -183,7 +193,7 @@ td.qtd{text-align:right;font-weight:600}
 /* MD Import panel */
 .md-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px;overflow:hidden}
 .md-panel-head{background:var(--surface2);padding:11px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;border-bottom:1px solid var(--border);user-select:none}
-.md-panel-head:hover{background:rgba(79,110,247,.08)}
+.md-panel-head:hover{background:rgba(26,58,110,.08)}
 .md-panel-head h3{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
 .md-panel-head .toggle-arrow{font-size:11px;color:var(--muted);transition:transform .2s}
 .md-panel-head .toggle-arrow.open{transform:rotate(180deg)}
@@ -238,7 +248,7 @@ td.qtd{text-align:right;font-weight:600}
 .lb-modal-wrap .modal-sub{font-size:12px;color:var(--muted);padding:14px 18px 6px;line-height:1.5}
 .lb-modal-wrap .batch-list{overflow-y:auto;padding:6px 12px 14px;display:flex;flex-direction:column;gap:8px}
 .lb-modal-wrap .batch-item{display:flex;align-items:center;justify-content:space-between;width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;cursor:pointer;text-align:left;color:var(--text);font-size:13px;transition:border-color .15s,background .15s}
-.lb-modal-wrap .batch-item:hover{border-color:var(--accent);background:rgba(79,110,247,.08)}
+.lb-modal-wrap .batch-item:hover{border-color:var(--accent);background:rgba(26,58,110,.08)}
 .lb-modal-wrap .batch-num{font-weight:700;color:var(--accent)}
 .lb-modal-wrap .batch-range{font-size:12px;color:var(--muted)}
 
@@ -700,7 +710,7 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
 #tabRenomear .rn-card h3{font-size:15px;margin-bottom:6px}
 #tabRenomear .rn-card p{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.45}
 #tabRenomear .rn-drop{border:2px dashed var(--border);border-radius:8px;padding:20px;text-align:center;color:var(--muted);font-size:13px;cursor:pointer;display:block}
-#tabRenomear .rn-drop.on,#tabRenomear .rn-drop:hover{border-color:var(--accent);background:rgba(79,110,247,.07)}
+#tabRenomear .rn-drop.on,#tabRenomear .rn-drop:hover{border-color:var(--accent);background:rgba(26,58,110,.07)}
 #tabRenomear .rn-aviso{font-size:12px;color:var(--yellow);margin-top:10px}
 #tabRenomear .rn-resumo{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 #tabRenomear .rn-pill{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px}
@@ -717,30 +727,232 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
 #tabRenomear .rn-s-erro{color:var(--red);font-weight:600}
 #tabRenomear button:disabled{opacity:.45;cursor:not-allowed}
 .divergencia-box .dv-acao{margin-top:10px}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   NOVO LAYOUT — tema claro, menu por operação e telas em passos.
+   Fica por último para prevalecer sobre os estilos anteriores.
+   ══════════════════════════════════════════════════════════════════════════ */
+:root{
+  --bg:#F4F6FA;--surface:#FFFFFF;--surface2:#F8FAFC;--border:#E1E6EF;
+  --accent:#1A3A6E;--accent2:#1A3A6E;--green:#1B7A4C;--red:#C0392B;
+  --yellow:#8F5A00;--text:#1C2940;--muted:#5A6780;--radius:12px;
+  --marca:#E8611A;--marca-esc:#C94F10;--azul-claro:#E6ECF7;--borda-forte:#C5CFDF;
+  --titulo:'Barlow Condensed','Arial Narrow',sans-serif;
+}
+#tabCargas{
+  --navy:#1A3A6E;--navy-dark:#1A3A6E;--orange:#C94F10;--orange-light:#FDEFE6;
+  --bg:#F4F6FA;--card:#FFFFFF;--line:#E1E6EF;--text:#1C2940;--muted:#5A6780;
+  --green:#1B7A4C;--green-bg:#E1F3E8;--amber:#8F5A00;--amber-bg:#FFF1D6;
+  --red:#B3301F;--red-bg:#FBE6E3;--blue-dark:#1A3A6E;--blue-bg:#E6ECF7;--surface2:#F8FAFC;
+  background:transparent;font-family:inherit;
+}
+body{font-family:Inter,'Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.45}
+.oculto{display:none!important}
+button,input,select,textarea{font-family:inherit}
+:focus-visible{outline:2px solid var(--marca);outline-offset:2px}
+
+/* Estrutura */
+.app{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100vh}
+.lateral{background:#fff;border-right:1px solid var(--border);padding:20px 14px;display:flex;flex-direction:column;gap:16px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.marca{padding:0 10px}
+.marca b{display:block;font-family:var(--titulo);font-weight:700;font-size:27px;line-height:1.1;color:var(--accent)}
+.marca b i{font-style:normal;color:var(--marca-esc)}
+.marca small{font-size:12px;color:var(--muted)}
+.busca-menu{display:block;padding:0 4px;font-size:12px;color:var(--muted)}
+.busca-menu input[type=search]{display:block;width:100%;height:40px;margin-top:5px;font-size:14px}
+.menu{display:flex;flex-direction:column;gap:3px}
+.menu button{width:100%;background:#fff;color:var(--accent);min-height:42px;padding:0 10px;gap:11px;font-size:14px;text-align:left;border-radius:8px}
+.menu button:hover{background:#F1F4F9}
+.menu button:active{transform:none}
+.menu button span{flex:1}
+.menu svg{width:19px;height:19px;flex:none}
+.menu .seta{width:15px;height:15px;color:var(--muted);transition:transform .15s}
+.menu [aria-expanded=true] .seta{transform:rotate(90deg)}
+.menu .filhos{display:none;flex-direction:column;gap:2px;padding:3px 0 8px 30px}
+.menu .aberto>.filhos{display:flex}
+.menu button{justify-content:flex-start}
+.menu .filhos button{min-height:38px;padding:0 12px;font-weight:400;color:#3A4760}
+.menu [aria-current=page],.menu .filhos [aria-current=page]{background:var(--azul-claro);color:var(--accent);font-weight:600}
+.menu-vazio{padding:8px 10px;font-size:13px;color:var(--muted)}
+.btn-menu{display:none}
+
+.conteudo{min-width:0;padding:18px 32px 56px}
+.topo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;min-height:42px;margin-bottom:18px;font-size:13px;color:var(--muted)}
+.topo .trilha{margin-right:auto}
+.topo .sync-status{display:inline-flex;align-items:center;gap:7px}
+.topo .sync-status::before{content:'';width:8px;height:8px;border-radius:50%;background:#8C9AB0}
+.topo .sync-status.on::before{background:#1E8E5A}
+.topo .sync-status.syncing::before{background:#E09A12}
+.topo .sync-status.err{color:var(--red)}.topo .sync-status.err::before{background:var(--red)}
+.btn-acesso{background:#fff;border:1px solid var(--borda-forte);color:var(--text);min-height:40px}
+.btn-acesso svg{width:16px;height:16px;color:var(--muted)}
+.btn-acesso.livre svg{color:#1E8E5A}
+.faixa-teste{background:#FFF1D6;color:#6B4300;border-radius:8px;padding:10px 14px;margin-bottom:18px;font-size:13px}
+.cab-tela{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 24px;margin-bottom:20px}
+.cab-tela>div:first-child{flex:1 1 320px}
+.cab-tela h1{font-family:var(--titulo);font-weight:700;font-size:38px;line-height:1.1;color:var(--accent)}
+.cab-tela p{font-size:15px;color:#4A5872;max-width:70ch;margin-top:3px}
+.cab-acoes{display:flex;flex-wrap:wrap;gap:8px}
+.aviso-bloq,.faixa-ctx{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:var(--azul-claro);color:var(--accent);border-radius:10px;padding:10px 10px 10px 16px;margin-bottom:16px}
+.aviso-bloq button,.faixa-ctx button{margin-left:auto;background:#fff;color:var(--accent)}
+.continua{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:22px;color:#4A5872}
+
+/* Componentes existentes, alinhados ao tema */
+.container,#tabCargas .wrap,.dash-wrap{max-width:none;margin:0;padding:0}
+button{min-height:38px;border-radius:8px;justify-content:center}
+#tabCargas button{min-height:36px;border-radius:8px;transition:none}
+#tabCargas button:hover{filter:brightness(.96)}
+.btn-primary,.btn-purple,.btn-green,#tabCargas .btn-primary,#tabCargas .btn-green{background:var(--accent);color:#fff;border:1px solid var(--accent)}
+.btn-outline,#tabCargas .btn-outline,#tabCargas .btn-navy{background:#fff;color:#1A3A6E;border:1px solid var(--borda-forte)}
+.btn-danger,#tabCargas .btn-danger{background:#fff;color:var(--red);border:1px solid #E3B4AE}
+button:disabled{opacity:.5;cursor:not-allowed}
+.btn-mini{min-height:32px;font-size:12px}
+.tabs,.resumo-subtabs{display:flex;flex-wrap:wrap;gap:7px;background:none;border:0;padding:0}
+.tab-btn{background:#fff;border:1px solid var(--borda-forte);color:#3A4760;border-radius:8px;padding:0 14px;font-weight:500}
+.tab-btn.active{background:var(--azul-claro);border-color:var(--accent);color:var(--accent)}
+.empty-state .icon,.drop-zone .icon{display:none}
+.drop-zone{border:1.5px dashed #A9B7CE;padding:44px 24px}
+.drop-zone h2{font-size:17px;color:var(--accent)}.drop-zone p{font-size:14px}
+input[type=text],input[type=search],input[type=date],input[type=number],input[type=password],select{border-color:var(--borda-forte)}
+.toolbar input[type=search]{min-height:40px;background:#fff;font-size:14px}
+thead th,.dash-table th,#tabCargas th{font-size:12px;text-transform:none;letter-spacing:0;font-weight:500}
+td.cod{color:var(--text)}
+td.nf{color:var(--accent)}
+.stat-card .val,.dash-kpi-val,#tabCargas .rcc-val{font-family:var(--titulo);font-size:30px;font-weight:700;line-height:1.15}
+.stat-card .lbl{font-size:12px;text-transform:none;letter-spacing:0}
+.dash-filters select,.dash-filters input,#tabCargas .print-row select,#tabCargas .print-row input[type=date]{min-height:38px;background:#fff}
+.dash-head{display:none}
+.lb-modal-wrap .modal-overlay{background:rgba(20,32,56,.45)}
+.lg-options{background:var(--surface2);max-height:340px}
+.lg-opt{background:#fff}
+.lg-opt:has(input:checked){border-color:var(--accent);background:var(--azul-claro)}
+.lg-opt-sub,.lg-lbl,.label-sort-lbl{font-size:12.5px}
+.lg-opt input{accent-color:var(--accent)}
+#panelMinutas,.md-panel{max-width:none}
+.paginas{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;color:var(--muted);font-size:13px}
+#tabCargas .card,#tabCargas .casos-card,#tabCargas .cal-card,#tabCargas .print-card,#tabCargas .prazos-card,#tabCargas .resumo-cargas,#tabCargas .sync-card,#tabCargas .access-bar,#tabCargas .access-cfg{border-radius:12px;padding:20px}
+#tabCargas .grid-top{display:block;margin:0}
+#tabCargas .card{margin-bottom:16px}
+#tabCargas .card h2,#tabCargas .casos-card h2,#tabCargas .print-card h2,#tabCargas .sync-card h2,.md-panel-head h3,.minuta-panel-head h3,.dash-card h3,#tabRenomear .rn-card h3{font-size:16px;color:var(--accent)}
+#tabCargas .card .sub,#tabCargas .sub{font-size:13px!important}
+#tabCargas textarea{min-height:180px;font-size:13px;border-color:var(--borda-forte)}
+#tabCargas .prazo-date{color-scheme:light}
+#tabCargas .day-cell{background:#FBFCFE}
+#tabCargas .day-cell.selected{background:var(--azul-claro);border-color:var(--navy)}
+#tabCargas .day-cell.has-data:hover{border-color:var(--navy)}
+#tabCargas .sdot,#tabCargas .leg-dot,#tabCargas .rcc-chip{border-color:rgba(28,41,64,.12)}
+#tabCargas .sdot{font-size:13px;font-weight:600}
+#tabCargas .status-legend{background:none;border:0;padding:0}
+#tabCargas .sep-select{border-radius:8px;font-weight:500;min-height:34px;font-size:12.5px}
+#tabCargas .sep-select.st-naocoletada{background:#EDF0F5;color:#3A4760;border-color:#D3DAE6}
+#tabCargas .sep-select.st-naoproc{background:#FBE3E0;color:#8E2417;border-color:#EDBDB6}
+#tabCargas .sep-select.st-separando{background:#FFEFCB;color:#704600;border-color:#EFD08E}
+#tabCargas .sep-select.st-aguardexp{background:#DFE8FB;color:#1F4691;border-color:#B5C9F0}
+#tabCargas .sep-select.st-expedida{background:#DAF0E3;color:#14573A;border-color:#A9D8BE}
+#tabCargas .nf-del:hover{border-color:#E3B4AE;color:var(--red)}
+#tabCargas.readonly #bulkGlobalCard{opacity:.6}
+#tabCargas .reset-link{font-size:14px;text-decoration:none;color:var(--red);border:1px solid #E3B4AE;background:#fff;padding:0 16px}
+#tabCargas .top-actions{justify-content:flex-start}
+#tabCargas .access-cfg-btn{display:none}
+#tabCargas .print-row{gap:12px 14px}
+#tabCargas .print-botoes{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#tabCargas .print-botoes>span:not(.msg){display:inline-flex;flex-wrap:wrap;gap:10px}
+
+/* Passos */
+.passo{background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.passo>summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;min-height:58px;padding:10px 20px;cursor:pointer;list-style:none}
+.passo>summary::-webkit-details-marker{display:none}
+.passo>summary::before{content:'';width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;margin-right:4px}
+.passo[open]>summary::before{transform:rotate(45deg)}
+.passo>summary b{font-size:16px;font-weight:600;color:var(--accent)}
+.passo>summary span{margin-left:auto;font-size:13px;color:#4A5872}
+.passo-corpo{padding:4px 20px 20px 46px;display:flex;flex-direction:column;gap:16px}
+.passo-corpo .lg-modo{align-items:flex-start;flex-direction:column;gap:7px}
+.passo-corpo .label-sort-toggle{flex-wrap:wrap;align-items:flex-start;flex-direction:column}
+.passo-acoes{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#tabResumo #resumoContent,#tabRosto #rostoContent,#labelsGrid{margin-top:18px}
+
+/* Início */
+.etapas{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;margin-bottom:22px}
+.etapa{background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.etapa h2{font-family:var(--titulo);font-size:25px;line-height:1.1;color:var(--accent)}
+.etapa p{color:#4A5872;margin-bottom:6px}
+.etapa button{justify-content:space-between;background:var(--bg);color:var(--text);font-weight:500;font-size:14px;min-height:42px;padding:0 12px}
+.etapa button:hover{background:var(--azul-claro)}
+.etapa svg{width:14px;height:14px;color:var(--muted)}
+
+/* Árvore dia > processo > notas */
+#tabCargas .arv-topo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
+#tabCargas .arv-mes{display:flex;align-items:center;gap:6px;margin-right:10px}
+#tabCargas .arv-mes b{font-family:var(--titulo);font-size:23px;color:var(--navy);min-width:178px;text-align:center;display:inline-block}
+#tabCargas .arv-mes b::first-letter{text-transform:uppercase}
+#tabCargas .arv-mes button{background:#fff;border:1px solid #C5CFDF;width:38px;padding:0;color:var(--navy);font-size:17px}
+#tabCargas .arv-f{background:#fff;border:1px solid #D3DAE6;color:var(--text);font-weight:500;gap:8px;min-height:40px}
+#tabCargas .arv-f[aria-pressed=true]{border-color:var(--navy);background:#E6ECF7}
+#tabCargas .arv-f em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
+#tabCargas .pt{width:9px;height:9px;border-radius:50%;flex:none}
+#tabCargas .arv-dia{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+#tabCargas .arv-dia>button,#tabCargas .arv-proc>button{width:100%;display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:6px 14px;text-align:left;background:#fff;color:var(--text);font-weight:400;border-radius:0}
+#tabCargas .arv-dia>button{min-height:60px;padding:10px 20px}
+#tabCargas .arv-dia>button b{font-family:var(--titulo);font-size:22px;color:var(--navy)}
+#tabCargas .arv-dia .lado{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;color:#4A5872}
+#tabCargas .arv-procs{padding:0 20px 16px;display:flex;flex-direction:column;gap:8px}
+#tabCargas .arv-proc{background:var(--bg);border-radius:10px;overflow:hidden}
+#tabCargas .arv-proc>button{background:var(--bg);min-height:50px;padding:8px 16px}
+#tabCargas .arv-proc>button b{font-weight:600}
+#tabCargas .arv-proc small{font-size:13px;color:#4A5872}
+#tabCargas .barra{display:flex;gap:2px;width:110px;height:8px}
+#tabCargas .barra i{border-radius:2px}
+#tabCargas .arv-seta{width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);margin:0 4px}
+#tabCargas [aria-expanded=true]>.arv-seta{transform:rotate(45deg)}
+#tabCargas .arv-dentro{padding:4px 16px 16px}
+#tabCargas .arv-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#tabCargas .arv-acoes button{background:#fff;border:1px solid #C5CFDF;color:var(--navy);min-height:40px}
+#tabCargas .arv-dentro .detail-card{margin:0;border-radius:8px;padding:14px;overflow-x:auto}
+#tabCargas #procDetailTitle{display:none}
+#tabCargas .arv-vazio{background:#fff;border:1px solid var(--line);border-radius:12px;padding:28px;color:#4A5872;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+
+@media(max-width:940px){
+  .app{display:block}
+  .lateral{position:static;height:auto;border-right:0;border-bottom:1px solid var(--border);padding:14px;gap:12px}
+  .btn-menu{display:inline-flex;background:#fff;border:1px solid var(--borda-forte);color:var(--accent);margin-left:auto}
+  .marca-linha{display:flex;align-items:center}
+  .lateral:not(.aberta) .menu,.lateral:not(.aberta) .busca-menu{display:none}
+  .conteudo{padding:16px 16px 40px}
+  .passo-corpo{padding-left:20px}
+  #tabCargas .arv-dia .lado{margin-left:26px}
+  .minuta-row{grid-template-columns:80px 1fr;gap:6px 12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+<div class="app">
+<aside class="lateral" id="lateral">
+  <div class="marca-linha"><div class="marca"><b>Portoex <i>Mattel</i></b><small>Gestão de cargas e etiquetas</small></div>
+    <button type="button" class="btn-menu" onclick="Layout.menuMovel()">Menu</button></div>
+  <label class="busca-menu">Buscar função<input type="search" id="buscaMenu" placeholder="Ex.: etiqueta, minuta"></label>
+  <nav class="menu" id="menu" aria-label="Operações"></nav>
+</aside>
+<main class="conteudo">
+  <div class="topo"><span class="trilha" id="trilha"></span><span id="summaryTag"></span><span class="sync-status" id="syncStatus">desligada</span>
+    <button type="button" class="btn-acesso" id="btnAcesso" onclick="Layout.alternarAcesso()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v9H5zM8 11V7a4 4 0 018 0v4"/></svg><span>Somente leitura</span></button></div>
+  <div class="faixa-teste oculto" id="faixaTeste"><b>Cópia de teste.</b> Os dados vêm da base real, mas nada do que você fizer aqui é gravado para a equipe. Ao recarregar a página, tudo volta ao que está na base.</div>
+  <header class="cab-tela" style="background:none;border:0;padding:0"><div><h1 id="telaTitulo"></h1><p id="telaDesc"></p></div></header>
+  <div class="aviso-bloq oculto" id="avisoBloq"><span id="avisoBloqTxt"></span><button type="button" onclick="Layout.alternarAcesso()">Liberar edição</button></div>
+  <div class="faixa-ctx oculto" id="faixaCtx"><span>Trabalhando com o processo <b id="ctxProc"></b></span><button type="button" onclick="Layout.voltarProcesso()">Voltar ao processo</button></div>
+  <section id="telaInicio"><div class="etapas" id="etapas"></div></section>
 
-<header>
-  <div class="logo">📄</div>
-  <div>
-    <h1>SISTEMA INTERNO DE GESTÃO PORTOEX &amp; MATTEL</h1>
-    <span>Portoexpress Logística — Extração de itens · Minutas · Etiquetas</span>
-  </div>
-</header>
 
-<div class="app-switch">
-  <button class="app-switch-btn active" id="btnSectionNfe"    onclick="switchSection('nfe')">📄 Conversor de NF-e</button>
-  <button class="app-switch-btn"        id="btnSectionCargas" onclick="switchSection('cargas')">🚚 Acompanhamento de Cargas</button>
-  <button class="app-switch-btn"        id="btnSectionDash"   onclick="switchSection('dash')">📈 Dashboard</button>
-  <button class="app-switch-btn"        id="btnSectionRenomear" onclick="switchSection('renomear')">🗂 Renomear XML</button>
-</div>
+
+
+
 
 <div class="container" id="appNfe">
 
   <!-- Drop Zone -->
   <label class="drop-zone" id="dropZone" for="fileInput">
-    <div class="icon">📂</div>
+    <div class="icon"></div>
     <h2>Arraste XMLs de NF-e aqui</h2>
     <p>ou <u>clique para selecionar arquivos</u> (.xml ou .zip)</p>
     <input type="file" id="fileInput" accept=".xml,.zip,application/zip,text/xml,application/xml" multiple>
@@ -767,63 +979,59 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
   <!-- Tabs bar -->
   <div class="tabs-row" id="tabsBar" style="display:none">
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('dados')"     id="btnTabDados">📋 Dados</button>
-      <button class="tab-btn"        onclick="switchTab('resumo')"    id="btnTabResumo">📊 Resumo</button>
-      <button class="tab-btn"        onclick="switchTab('etiquetas')" id="btnTabEtiquetas">🏷 Etiquetas</button>
-      <button class="tab-btn"        onclick="switchTab('rosto')"     id="btnTabRosto">📄 Folha Rosto</button>
-      <button class="tab-btn"        onclick="switchTab('siglas')"    id="btnTabSiglas">🗂 Siglas</button>
-      <button class="tab-btn"        onclick="switchTab('ident')"     id="btnTabIdent">🔎 Etiquetas de palete</button>
+      <button class="tab-btn active" onclick="switchTab('dados')"     id="btnTabDados">Dados</button>
+      <button class="tab-btn"        onclick="switchTab('resumo')"    id="btnTabResumo">Resumo</button>
+      <button class="tab-btn"        onclick="switchTab('etiquetas')" id="btnTabEtiquetas">Etiquetas</button>
+      <button class="tab-btn"        onclick="switchTab('rosto')"     id="btnTabRosto">Folha Rosto</button>
+      <button class="tab-btn"        onclick="switchTab('siglas')"    id="btnTabSiglas">Siglas</button>
+      <button class="tab-btn"        onclick="switchTab('ident')"     id="btnTabIdent">Etiquetas de palete</button>
     </div>
-    <button class="btn-purple" onclick="switchTab('etiquetas')">🏷 Etiquetas</button>
+    <button class="btn-purple" onclick="switchTab('etiquetas')">Etiquetas</button>
   </div>
 
   <!-- ── TAB: DADOS ────────────────────────────────────────────────────────── -->
   <div id="tabDados">
-    <div class="toolbar">
-      <input type="search" id="searchBox" placeholder="🔍  Filtrar por NF, cód, SKU ou descrição..." oninput="renderTable()">
-      <button class="btn-primary" onclick="copiarTSV()">📋 Copiar TSV</button>
-      <button class="btn-green"   onclick="exportarExcel()">⬇ Excel</button>
-      <button class="btn-outline" onclick="togglePeriodoPanel()">🗓 Limpar por período</button>
-      <button class="btn-outline" onclick="limpar()">🗑 Limpar tudo</button>
+    <div class="toolbar" id="barraNotas">
+      <input type="search" id="searchBox" aria-label="Filtrar itens" placeholder="Filtrar por NF, código, SKU ou descrição" oninput="notasPagina=0;renderTable()">
+      <button class="btn-primary" onclick="exportarExcel()">Baixar Excel</button>
+      <button class="btn-outline" onclick="copiarTSV()">Copiar para planilha</button>
     </div>
 
     <!-- ── LIMPAR XMLs POR PERÍODO ──────────────────────────────────────────
          Remove do banco de XMLs apenas as NFs cujos PROCESSOS (aba Cargas)
          têm data de coleta dentro do intervalo escolhido. Ideal para aliviar
          o peso mantendo os recentes; o backup .json permite reprocessar depois. -->
+    <div id="limpezaXml" style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:20px; margin:0 0 14px;">
+      <div style="font-size:16px; font-weight:700; color:var(--accent); margin-bottom:4px;">Limpar todos os XMLs</div>
+      <div style="font-size:13px; color:var(--muted); margin-bottom:12px;">Apaga o banco de notas compartilhado com o time. Processos e minutas continuam.</div>
+      <button class="btn-danger" onclick="limpar()">Limpar todos os XMLs</button>
+    </div>
     <div id="periodoPanel" style="display:none; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; margin:0 0 14px;">
-      <div style="font-size:13px; font-weight:700; margin-bottom:4px;">🗓 Limpar XMLs por período de coleta</div>
+      <div style="font-size:13px; font-weight:700; margin-bottom:4px;">Limpar XMLs por período de coleta</div>
       <div style="font-size:12px; color:var(--muted); margin-bottom:10px; line-height:1.5;">
-        Apaga do banco de notas só os XMLs das NFs coletadas no intervalo. A data vem dos <b>processos</b> da aba Acompanhamento de Cargas.
-        <b>Faça um backup antes</b> (aba Cargas → Backup) se quiser poder restaurar.
+        Apaga do banco de notas só os XMLs das NFs coletadas no intervalo. A data vem dos <b>processos</b> da tela Processos.
+        <b>Faça um backup antes</b> se quiser poder restaurar.
       </div>
       <div style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;">
         <label style="font-size:12px; color:var(--muted);">De<br><input type="date" id="periodoDe" style="margin-top:3px; padding:6px 8px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:var(--text);"></label>
         <label style="font-size:12px; color:var(--muted);">Até<br><input type="date" id="periodoAte" style="margin-top:3px; padding:6px 8px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:var(--text);"></label>
-        <button class="btn-outline" onclick="previewPeriodo()">🔍 Ver o que será apagado</button>
-        <button class="btn-danger" id="periodoConfirmBtn" onclick="limparPorPeriodo()" style="display:none;">🗑 Confirmar exclusão</button>
+        <button class="btn-outline" onclick="previewPeriodo()">Ver o que será apagado</button>
+        <button class="btn-danger" id="periodoConfirmBtn" onclick="limparPorPeriodo()" style="display:none;">Confirmar exclusão</button>
       </div>
       <div id="periodoInfo" style="font-size:12px; margin-top:10px; color:var(--muted);"></div>
     </div>
     <div id="tableArea">
-      <div class="empty-state"><div class="icon">📋</div>
+      <div class="empty-state"><div class="icon"></div>
         <p>Nenhum arquivo carregado ainda.<br>Arraste XMLs de NF-e acima para começar.</p>
       </div>
     </div>
   </div>
 
   <!-- ── TAB: RESUMO ───────────────────────────────────────────────────────── -->
-  <div id="tabResumo" style="display:none">
-    <div class="label-gen-panel is-collapsed" id="panelResumo">
-      <div class="label-gen-head collapsible-head" onclick="togglePanel('panelResumo')">
-        <div>
-          <h3>📊 Gerar resumo</h3>
-          <span>Escolha o critério e os itens; o resumo é montado só do que você selecionar.</span>
-        </div>
-        <span class="chevron">▾</span>
-      </div>
-      <div class="label-gen-controls collapsible-body">
-        <div class="lg-modo">
+  <div id="tabResumo">
+    <div id="panelResumo">
+<details class="passo" open><summary><b>1. Escolher notas</b><span></span></summary>
+        <div class="passo-corpo"><div class="lg-modo">
           <span class="lg-lbl">Gerar por:</span>
           <div class="tabs">
             <button class="tab-btn active" id="rsModoNota"   onclick="rsSel.setModo('nota')">Nota Fiscal</button>
@@ -831,8 +1039,7 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
             <button class="tab-btn"        id="rsModoData"   onclick="rsSel.setModo('data')">Data</button>
             <button class="tab-btn"        id="rsModoMinuta" onclick="rsSel.setModo('minuta')">Minuta</button>
           </div>
-        </div>
-        <div class="lg-selecao">
+        </div><div class="lg-selecao">
           <div class="lg-sel-head">
             <span class="lg-lbl" id="rsSelLabel">Selecione as notas:</span>
             <div class="lg-sel-actions">
@@ -842,46 +1049,47 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
           </div>
           <div class="lg-options" id="rsOptions"></div>
         </div>
-        <div class="lg-footer">
-          <div class="resumo-subtabs">
+          <div class="passo-acoes"><button type="button" class="btn-primary passo-continuar">Continuar</button></div>
+        </div></details><details class="passo"><summary><b>2. Formato</b><span></span></summary>
+        <div class="passo-corpo"><div class="resumo-subtabs">
             <button class="tab-btn active" id="btnResumoSku"  onclick="switchResumoView('sku')">Por SKU</button>
             <button class="tab-btn"        id="btnResumoSkuTotal" onclick="switchResumoView('sku_total')">SKU resumido</button>
             <button class="tab-btn"        id="btnResumoNota" onclick="switchResumoView('nota')">Por Nota</button>
-          </div>
-          <label style="font-size:12px;color:var(--muted)">Orientação:
+          </div><label style="font-size:12px;color:var(--muted)">Orientação:
             <select id="resumoOrientacao">
               <option value="portrait">Retrato</option>
               <option value="landscape">Paisagem</option>
             </select>
           </label>
-          <div class="label-count-badge">NFs na seleção: <b id="rsCount">0</b></div>
-          <button class="btn-purple" onclick="gerarResumo()">✨ Gerar resumo</button>
-          <button class="btn-purple" id="btnImprimirResumo" onclick="printResumo()" style="display:none;">🖨 Imprimir Resumo (A4)</button>
-        </div>
-      </div>
+          <div class="passo-acoes"><button type="button" class="btn-primary passo-continuar">Continuar</button></div>
+        </div></details><details class="passo"><summary><b>3. Gerar e imprimir</b><span></span></summary>
+        <div class="passo-corpo"><div class="passo-acoes"><button class="btn-primary" onclick="gerarResumo()">Gerar resumo</button>
+          <button class="btn-outline" id="btnImprimirResumo" onclick="printResumo()" style="display:none;">Imprimir resumo (A4)</button>
+          <div class="label-count-badge">NFs na seleção: <b id="rsCount">0</b></div></div>
+        </div></details>
     </div>
     <div id="resumoContent">
-      <div class="empty-state"><div class="icon">📊</div>
-        <p>Escolha um critério acima (nota, processo, data ou minuta), selecione os itens e clique em <b>Gerar resumo</b>.</p>
+      <div class="empty-state"><div class="icon"></div>
+        <p>Escolha as notas nos passos acima e clique em <b>Gerar resumo</b>.</p>
       </div>
     </div>
   </div>
 
   <!-- ── TAB: ETIQUETAS ───────────────────────────────────────────────────── -->
-  <div id="tabEtiquetas" style="display:none">
+  <div id="tabEtiquetas">
 
     <!-- MD Import panel -->
     <div class="md-panel">
       <div class="md-panel-head" onclick="toggleMdPanel()">
-        <h3>📥 Importar Minutas via MD <span style="font-size:11px;color:var(--muted);font-weight:400">(copia e cola do sistema)</span></h3>
-        <span class="toggle-arrow" id="mdArrow">▼</span>
+        <h3>Vincular minutas às etiquetas <span style="font-size:13px;color:var(--muted);font-weight:400">copiar e colar do sistema MD</span></h3>
+        <span class="toggle-arrow open" id="mdArrow">▼</span>
       </div>
-      <div class="md-panel-body" id="mdPanelBody">
+      <div class="md-panel-body open" id="mdPanelBody" >
         <textarea class="md-textarea" id="mdPasteArea"
           placeholder="Cole aqui os dados do sistema MD (Ctrl+A → Ctrl+C na tela do sistema e cole aqui)..."></textarea>
         <div class="md-actions">
-          <button class="btn-primary" onclick="processarMD()">🔗 Vincular Minutas</button>
-          <button class="btn-outline" onclick="limparMD()">🗑 Limpar</button>
+          <button class="btn-primary" onclick="processarMD()">Vincular Minutas</button>
+          <button class="btn-outline" onclick="limparMD()">Limpar</button>
         </div>
         <div class="md-result" id="mdResult"></div>
       </div>
@@ -891,28 +1099,27 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
     <div class="minuta-panel is-collapsed" id="panelMinutas">
       <div class="minuta-panel-head collapsible-head" onclick="togglePanel('panelMinutas')">
         <div>
-          <h3>Minutas por Nota Fiscal</h3>
+          <h3>Corrigir minuta de uma nota</h3>
           <span>Preencha a minuta de cada NF — ela aparecerá nas etiquetas</span>
         </div>
         <span class="chevron">▾</span>
       </div>
       <div id="minutaRows" class="collapsible-body">
-        <div class="empty-state" style="padding:28px"><div class="icon" style="font-size:28px">📥</div>
+        <div class="empty-state" style="padding:28px"><div class="icon" style="font-size:28px"></div>
           <p>Carregue XMLs para preencher as minutas.</p></div>
       </div>
     </div>
 
     <!-- Seletor de geração de etiquetas -->
-    <div class="label-gen-panel is-collapsed" id="panelEtiquetas">
-      <div class="label-gen-head collapsible-head" onclick="togglePanel('panelEtiquetas')">
-        <div>
-          <h3>🏷 Gerar etiquetas</h3>
-          <span>Escolha o critério e os itens; as etiquetas só aparecem depois de gerar.</span>
-        </div>
-        <span class="chevron">▾</span>
-      </div>
-      <div class="label-gen-controls collapsible-body">
-        <div class="lg-modo">
+    <div id="panelEtiquetas">
+<details class="passo" open><summary><b>1. Escolher notas</b><span></span></summary>
+        <div class="passo-corpo"><div class="lg-modo">
+          <span class="lg-lbl">Formação da minuta:</span>
+          <div class="tabs">
+            <button class="tab-btn active" data-fm="minuta" onclick="setFormacaoMinuta('minuta')" title="Normal: minuta do Acompanhamento de Cargas">Minuta (normal)</button>
+            <button class="tab-btn"        data-fm="cnpj"   onclick="setFormacaoMinuta('cnpj')" title="Cada CNPJ de loja vira uma minuta (etiqueta, separador, ordenação, figura e folha rosto)">CNPJ da loja</button>
+          </div>
+        </div><div class="lg-modo">
           <span class="lg-lbl">Gerar por:</span>
           <div class="tabs">
             <button class="tab-btn active" id="lgModoNota"    onclick="setLabelGenMode('nota')">Nota Fiscal</button>
@@ -920,15 +1127,7 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
             <button class="tab-btn"        id="lgModoData"    onclick="setLabelGenMode('data')">Data</button>
             <button class="tab-btn"        id="lgModoMinuta"  onclick="setLabelGenMode('minuta')">Minuta</button>
           </div>
-        </div>
-        <div class="lg-modo">
-          <span class="lg-lbl">Formação da minuta:</span>
-          <div class="tabs">
-            <button class="tab-btn active" data-fm="minuta" onclick="setFormacaoMinuta('minuta')" title="Normal: minuta do Acompanhamento de Cargas">Minuta (normal)</button>
-            <button class="tab-btn"        data-fm="cnpj"   onclick="setFormacaoMinuta('cnpj')" title="Cada CNPJ de loja vira uma minuta (etiqueta, separador, ordenação, figura e folha rosto)">CNPJ da loja</button>
-          </div>
-        </div>
-        <div class="lg-selecao">
+        </div><div class="lg-selecao">
           <div class="lg-sel-head">
             <span class="lg-lbl" id="lgSelLabel">Selecione as notas:</span>
             <div class="lg-sel-actions">
@@ -938,8 +1137,9 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
           </div>
           <div class="lg-options" id="lgOptions"></div>
         </div>
-        <div class="lg-footer">
-          <div class="label-sort-toggle">
+          <div class="passo-acoes"><button type="button" class="btn-primary passo-continuar">Continuar</button></div>
+        </div></details><details class="passo"><summary><b>2. Ordem</b><span></span></summary>
+        <div class="passo-corpo"><div class="label-sort-toggle">
             <span class="label-sort-lbl">Ordenar por:</span>
             <div class="tabs">
               <button class="tab-btn active" id="btnSortNf"  onclick="setLabelSort('nf')">Nota Fiscal</button>
@@ -948,35 +1148,35 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
               <button class="tab-btn"        id="btnSortMin" onclick="setLabelSort('minuta')" title="Agrupa as etiquetas por minuta (dentro de cada minuta, por NF)">Minuta</button>
             </div>
             <button class="tab-btn" id="btnSortDir" onclick="toggleLabelSortDir()" title="Inverter a ordem (crescente / decrescente)" style="margin-left:6px;">↓ A-Z</button>
-            <button class="tab-btn" id="btnSepSku" onclick="toggleSepSku()" title="Incluir ou não a etiqueta separadora entre um SKU e o próximo" style="margin-left:6px;display:none;">✂ Separadores: SIM</button>
+            <button class="tab-btn" id="btnSepSku" onclick="toggleSepSku()" title="Incluir ou não a etiqueta separadora entre um SKU e o próximo" style="margin-left:6px;display:none;">Separadores: SIM</button>
           </div>
-          <div class="label-count-badge">Etiquetas na seleção: <b id="labelCount">0</b></div>
-          <button class="btn-purple" onclick="gerarEtiquetas()">✨ Gerar etiquetas</button>
-          <button class="btn-purple" id="btnImprimirEtq" onclick="printLabels()" style="display:none;">🖨 Imprimir</button>
-        </div>
-      </div>
+          <div class="passo-acoes"><button type="button" class="btn-primary passo-continuar">Continuar</button></div>
+        </div></details><details class="passo"><summary><b>3. Gerar e imprimir</b><span></span></summary>
+        <div class="passo-corpo"><div class="passo-acoes"><button class="btn-primary" onclick="gerarEtiquetas()">Gerar etiquetas</button>
+          <button class="btn-outline" id="btnImprimirEtq" onclick="printLabels()" style="display:none;">Imprimir</button>
+          <div class="label-count-badge">Etiquetas na seleção: <b id="labelCount">0</b></div></div>
+        </div></details>
     </div>
 
     <!-- Labels preview (vazio até gerar) -->
     <div class="labels-grid" id="labelsGrid">
-      <div class="empty-state"><div class="icon">🏷</div>
-        <p>Escolha um critério acima (nota, processo, data ou minuta), selecione os itens e clique em <b>Gerar etiquetas</b>.</p>
+      <div class="empty-state"><div class="icon"></div>
+        <p>Escolha as notas nos passos acima e clique em <b>Gerar etiquetas</b>.</p>
       </div>
     </div>
   </div>
 
   <!-- ── TAB: FOLHA ROSTO ─────────────────────────────────────────────────── -->
-  <div id="tabRosto" style="display:none">
-    <div class="label-gen-panel is-collapsed" id="panelRosto">
-      <div class="label-gen-head collapsible-head" onclick="togglePanel('panelRosto')">
-        <div>
-          <h3>📄 Gerar folha rosto</h3>
-          <span>Uma página por Minuta, com letra gigante. Escolha o critério e os itens; a folha só aparece depois de gerar.</span>
-        </div>
-        <span class="chevron">▾</span>
-      </div>
-      <div class="label-gen-controls collapsible-body">
-        <div class="lg-modo">
+  <div id="tabRosto">
+    <div id="panelRosto">
+<details class="passo" open><summary><b>1. Escolher notas</b><span></span></summary>
+        <div class="passo-corpo"><div class="lg-modo">
+          <span class="lg-lbl">Formação da minuta:</span>
+          <div class="tabs">
+            <button class="tab-btn active" data-fm="minuta" onclick="setFormacaoMinuta('minuta')" title="Normal: minuta do Acompanhamento de Cargas">Minuta (normal)</button>
+            <button class="tab-btn"        data-fm="cnpj"   onclick="setFormacaoMinuta('cnpj')" title="Cada CNPJ de loja vira uma minuta (etiqueta, separador, ordenação, figura e folha rosto)">CNPJ da loja</button>
+          </div>
+        </div><div class="lg-modo">
           <span class="lg-lbl">Gerar por:</span>
           <div class="tabs">
             <button class="tab-btn active" id="roModoNota"   onclick="roSel.setModo('nota')">Nota Fiscal</button>
@@ -984,15 +1184,7 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
             <button class="tab-btn"        id="roModoData"   onclick="roSel.setModo('data')">Data</button>
             <button class="tab-btn"        id="roModoMinuta" onclick="roSel.setModo('minuta')">Minuta</button>
           </div>
-        </div>
-        <div class="lg-modo">
-          <span class="lg-lbl">Formação da minuta:</span>
-          <div class="tabs">
-            <button class="tab-btn active" data-fm="minuta" onclick="setFormacaoMinuta('minuta')" title="Normal: minuta do Acompanhamento de Cargas">Minuta (normal)</button>
-            <button class="tab-btn"        data-fm="cnpj"   onclick="setFormacaoMinuta('cnpj')" title="Cada CNPJ de loja vira uma minuta (etiqueta, separador, ordenação, figura e folha rosto)">CNPJ da loja</button>
-          </div>
-        </div>
-        <div class="lg-selecao">
+        </div><div class="lg-selecao">
           <div class="lg-sel-head">
             <span class="lg-lbl" id="roSelLabel">Selecione as notas:</span>
             <div class="lg-sel-actions">
@@ -1002,23 +1194,23 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
           </div>
           <div class="lg-options" id="roOptions"></div>
         </div>
-        <div class="lg-footer">
-          <div class="label-count-badge">NFs na seleção: <b id="roCount">0</b></div>
-          <button class="btn-purple" onclick="gerarRosto()">✨ Gerar folha rosto</button>
-          <button class="btn-purple" id="btnImprimirRosto" onclick="printRosto()" style="display:none;">🖨 Imprimir Folha Rosto (A4 Paisagem)</button>
-        </div>
-      </div>
+          <div class="passo-acoes"><button type="button" class="btn-primary passo-continuar">Continuar</button></div>
+        </div></details><details class="passo"><summary><b>2. Gerar e imprimir</b><span></span></summary>
+        <div class="passo-corpo"><div class="passo-acoes"><button class="btn-primary" onclick="gerarRosto()">Gerar folha rosto</button>
+          <button class="btn-outline" id="btnImprimirRosto" onclick="printRosto()" style="display:none;">Imprimir folha rosto (A4 paisagem)</button>
+          <div class="label-count-badge">NFs na seleção: <b id="roCount">0</b></div></div>
+        </div></details>
     </div>
     <div id="rostoResumoGeral"></div>
     <div id="rostoContent">
-      <div class="empty-state"><div class="icon">📄</div>
-        <p>Escolha um critério acima (nota, processo, data ou minuta), selecione os itens e clique em <b>Gerar folha rosto</b>.</p>
+      <div class="empty-state"><div class="icon"></div>
+        <p>Escolha as notas nos passos acima e clique em <b>Gerar folha rosto</b>.</p>
       </div>
     </div>
   </div>
 
   <!-- ── TAB: SIGLAS ───────────────────────────────────────────────────────── -->
-  <div id="tabSiglas" style="display:none">
+  <div id="tabSiglas">
 
     <!-- Add form -->
     <div class="siglas-add-form">
@@ -1030,16 +1222,16 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
         <label>Sigla (IATA)</label>
         <input type="text" id="addSigla" placeholder="Ex: NVC" style="width:90px" maxlength="6" oninput="this.value=this.value.toUpperCase()">
       </div>
-      <button class="btn-green" onclick="addSigla()">➕ Adicionar</button>
+      <button class="btn-green" onclick="addSigla()">Adicionar</button>
     </div>
 
     <!-- Search + import -->
     <div class="siglas-header">
-      <input type="search" id="siglasSearch" placeholder="🔍  Buscar cidade ou sigla..." oninput="renderSiglasTable()">
+      <input type="search" id="siglasSearch" placeholder=" Buscar cidade ou sigla..." oninput="renderSiglasTable()">
       <span class="siglas-count">Total: <b id="siglasCount">0</b> cidades</span>
-      <button class="btn-outline" onclick="importarSiglasXlsx()">📥 Importar XLSX</button>
+      <button class="btn-outline" onclick="importarSiglasXlsx()">Importar XLSX</button>
       <input type="file" id="siglasFileInput" accept=".xlsx,.xls" style="display:none" onchange="onSiglasFile(this)">
-      <button class="btn-outline" onclick="exportarSiglasJson()">⬇ Exportar JSON</button>
+      <button class="btn-outline" onclick="exportarSiglasJson()">Exportar JSON</button>
     </div>
 
     <div class="siglas-table-wrap">
@@ -1056,13 +1248,13 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
 
   <!-- ── TAB: IDENTIFICAÇÃO — só as ETIQUETAS DE PALETE. A montagem e a consulta
        ficam na página avulsa paletes.html (sem acesso aos demais módulos). -->
-  <div id="tabIdent" style="display:none">
+  <div id="tabIdent">
     <div class="idf-help">Etiquetas simples para identificar os paletes (148 × 105 mm, uma por página — mesmo papel das etiquetas de volume). O código de barras contém <b>PLT</b> + número (ex.: PLT05).<br>
-      📦 Montagem e 🔍 consulta: página avulsa <a href="paletes.html" target="_blank" style="color:var(--accent)">paletes.html</a> — passe esse endereço para quem vai bipar.</div>
+      Montagem e consulta: página avulsa <a href="paletes.html" target="_blank" style="color:var(--accent)">paletes.html</a> — passe esse endereço para quem vai bipar.</div>
     <div class="idf-actions">
       <label class="idf-num-lbl">De <input type="number" id="idfEtqDe"  value="1"  min="1" max="99"></label>
       <label class="idf-num-lbl">Até <input type="number" id="idfEtqAte" value="60" min="1" max="99"></label>
-      <button class="btn-primary" onclick="idfImprimirEtiquetas()">🖨 Imprimir etiquetas de palete</button>
+      <button class="btn-primary" onclick="idfImprimirEtiquetas()">Imprimir etiquetas de palete</button>
     </div>
     <div class="idf-etq-preview" id="idfEtqPreview"></div>
   </div>
@@ -1073,28 +1265,19 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
      ACOMPANHAMENTO DE CARGAS — ferramenta independente (coletas, minutas,
      calendário, prazos de separação e relatórios), escopada em #tabCargas
      ══════════════════════════════════════════════════════════════════ -->
-<div id="tabCargas" style="display:none">
-
-<header>
-  <div class="brand">
-    <h1>Acompanhamento de Cargas</h1>
-    <div class="tag">Mattel · Coletas &amp; Minutas por processo · <span style="opacity:.6;">relatorios imprimem em aba propria (sem travar) + folha rosto ok · romaneio enche a folha + figura da minuta v46</span></div>
-  </div>
-  <div class="tag" id="summaryTag">—</div>
-</header>
-<div class="stripe"></div>
+<div id="tabCargas">
 
 <div class="wrap">
 
   <div class="access-bar" id="accessBar">
     <div class="access-info">
-      <span class="access-badge" id="accessBadge">🔒 Somente leitura</span>
+      <span class="access-badge" id="accessBadge">Somente leitura</span>
       <span class="access-desc" id="accessDesc">Você pode visualizar tudo. Para cadastrar ou alterar, desbloqueie a edição.</span>
     </div>
     <div class="access-actions">
-      <button class="btn-navy" id="unlockBtn" type="button">🔓 Desbloquear edição</button>
-      <button class="btn-ghost-alt" id="lockBtn" type="button" style="background:var(--surface2); color:var(--navy); border:1px solid var(--line); display:none;">🔒 Bloquear</button>
-      <button class="access-cfg-btn" id="accessCfgBtn" type="button">⚙</button>
+      <button class="btn-navy" id="unlockBtn" type="button">Desbloquear edição</button>
+      <button class="btn-ghost-alt" id="lockBtn" type="button" style="background:var(--surface2); color:var(--navy); border:1px solid var(--line); display:none;">Bloquear</button>
+      <button class="access-cfg-btn" id="accessCfgBtn" type="button"></button>
     </div>
   </div>
   <div class="access-cfg" id="accessCfg" style="display:none;">
@@ -1111,22 +1294,22 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
   <div id="configSections">
   <div class="sync-card" id="syncCard">
     <div class="sync-head">
-      <h2>🔄 Sincronização em equipe <span class="sync-status" id="syncStatus">desligada</span></h2>
+      <h2>Sincronização em equipe </h2>
     </div>
     <div class="sub" id="syncSub" style="font-size:12px; color:var(--muted); margin-bottom:4px;">
       Os dados (processos, minutas, status e casos) ficam numa base compartilhada em tempo real. Quando alguém cadastra ou altera algo, aparece automaticamente para todos — não é preciso configurar nada nesta máquina.
     </div>
   </div>
 
-  <div class="casos-card">
+  <div class="casos-card" id="casosCard">
     <h2>Casos salvos <span class="caso-atual" id="casoAtualTag">caso atual: sem nome</span></h2>
     <div class="sub" style="font-size:12px; color:var(--muted); margin-bottom:4px;">
       Salve o trabalho atual com um nome (ex.: "Mattel semana 29") e monte um histórico. Você pode reabrir qualquer caso depois.
     </div>
     <div class="save-row">
       <input type="text" id="casoNomeInput" placeholder="Nome do caso (ex.: Mattel 15/07)">
-      <button class="btn-navy" id="salvarCasoBtn">💾 Salvar caso atual</button>
-      <button class="btn-ghost-alt" id="novoCasoBtn" style="background:var(--surface2); color:var(--navy); border:1px solid var(--line);">➕ Novo caso em branco</button>
+      <button class="btn-navy" id="salvarCasoBtn">Salvar caso atual</button>
+      <button class="btn-ghost-alt" id="novoCasoBtn" style="background:var(--surface2); color:var(--navy); border:1px solid var(--line);">Novo caso em branco</button>
       <span class="msg" id="casoMsg"></span>
     </div>
     <div id="casosList"></div>
@@ -1135,27 +1318,31 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
          Salva o núcleo estruturado (processos, minutas e casos) num arquivo
          .json. Permite aliviar o "peso" da base ativa sem perder o histórico:
          baixe o backup, guarde-o, e reimporte quando precisar reprocessar. -->
-    <div style="margin-top:16px; padding-top:14px; border-top:1px dashed var(--line);">
-      <div style="font-size:13px; font-weight:700; color:var(--navy); margin-bottom:2px;">🗄 Backup completo</div>
+    </div>
+  <div class="casos-card" id="backupCard">
+    <div>
+      <h2>Backup completo</h2>
       <div class="sub" style="font-size:12px; color:var(--muted); margin-bottom:8px;">
         Salva NF, coleta, minuta, processo, datas e status num arquivo <b>.json</b>. Guarde-o para reprocessar a qualquer momento — depois você pode limpar a base ativa sem perder o histórico.
       </div>
       <div class="save-row">
-        <button class="btn-green" id="backupBtn">⬇ Baixar backup (.json)</button>
-        <button class="btn-outline" id="restaurarBtn">📤 Restaurar backup</button>
+        <button class="btn-green" id="backupBtn">Baixar backup (.json)</button>
+        <button class="btn-outline" id="restaurarBtn">Restaurar backup</button>
         <input type="file" id="restaurarInput" accept="application/json,.json" style="display:none;">
         <span class="msg" id="backupMsg"></span>
       </div>
     </div>
   </div>
 
-  <div class="top-actions">
-    <button class="reset-link" id="resetBtn">limpar todos os dados</button>
+  <div class="card" id="limpezaTudo">
+    <h2>Limpar todos os dados</h2>
+    <div class="sub">Apaga processos, minutas e status da base compartilhada. Baixe um backup antes.</div>
+    <div class="top-actions"><button class="reset-link" id="resetBtn">Limpar todos os dados</button></div>
   </div>
 
   <div class="grid-top">
-    <div class="card">
-      <h2>Adicionar Coletas</h2>
+    <div class="card" id="cardColetas">
+      <h2>Colar coletas</h2>
       <div class="sub">Cole as linhas no formato "Coleta Mattel dd/mm - CÓDIGO - NFs ..."</div>
       <textarea id="coletasInput" placeholder="Cole aqui o texto das coletas..."></textarea>
       <div class="row-btns">
@@ -1163,8 +1350,8 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
         <span class="msg" id="coletasMsg"></span>
       </div>
     </div>
-    <div class="card">
-      <h2>Adicionar Minutas</h2>
+    <div class="card" id="cardMinutas">
+      <h2>Atualizar minutas dos processos</h2>
       <div class="sub">Cole a tabela de minutas direto da planilha (colunas separadas por tab)</div>
       <textarea id="minutasInput" placeholder="Cole aqui a tabela de minutas..."></textarea>
       <div class="row-btns">
@@ -1172,8 +1359,8 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
         <span class="msg" id="minutasMsg"></span>
       </div>
     </div>
-    <div class="card">
-      <h2>Atualizar Previsão de Embarque</h2>
+    <div class="card" id="cardEmbarque">
+      <h2>Colar previsão de embarque</h2>
       <div class="sub">Cole as linhas de embarque (formato "Embarque- Mattel do Brasil Ltda(dd/mm) ... ") — vincula o agendamento ao processo pelo número da minuta/NF.</div>
       <textarea id="embarqueInput" placeholder="Cole aqui as linhas de embarque..."></textarea>
       <div class="row-btns">
@@ -1186,7 +1373,11 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
 
   <div class="resumo-cargas" id="resumoCargas"></div>
 
-  <div class="cal-card">
+  <div class="cab-acoes" id="acoesProcessos" style="margin-bottom:14px">
+    <button type="button" class="btn-outline" aria-expanded="false" onclick="Layout.alternarBloco('calCard',this,'Ver calendário','Fechar calendário')">Ver calendário</button>
+    <button type="button" class="btn-outline" aria-expanded="false" onclick="Layout.alternarBloco('bulkGlobalCard',this,'Status em massa','Fechar status em massa')">Status em massa</button>
+  </div>
+  <div class="cal-card" id="calCard">
     <div class="cal-header">
       <button class="nav-btn" id="prevMonth">‹</button>
       <div class="month-label" id="monthLabel">—</div>
@@ -1200,7 +1391,7 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
   <!-- STATUS EM MASSA — aplica um status a todas as notas de vários processos,
        com seleção por dia, por processo (multi) ou por período. -->
   <div class="cal-card" id="bulkGlobalCard">
-    <h2 style="font-size:14px; margin:0 0 4px; color:var(--navy);">⚡ Status em massa — aplicar a vários processos</h2>
+    <h2 style="font-size:14px; margin:0 0 4px; color:var(--navy);">Status em massa</h2>
     <div class="sub" style="font-size:12px; color:var(--muted); margin-bottom:12px;">
       Escolha o alcance (por dia, por processo ou por período), o status desejado e clique em aplicar. Afeta todas as NFs dos processos selecionados.
     </div>
@@ -1246,57 +1437,41 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
     <div id="bulkGlobalInfo" style="font-size:12px; color:var(--muted); margin-top:10px;"></div>
   </div>
 
-  <div class="print-card">
-    <h2>🖨️ Impressão de Relatórios</h2>
+  <div class="print-card" id="printCard">
     <div class="print-row">
-      <label>Tipo:</label>
+      <label for="printTipo">Incluir:</label>
       <select id="printTipo">
         <option value="geral">Geral (tudo)</option>
         <option value="dia">Por dia</option>
         <option value="periodo">Por período</option>
         <option value="processo">Por processo</option>
       </select>
-      <span id="printDiaWrap" style="display:none;">
-        <label>Dia:</label>
-        <input type="date" id="printDia">
-      </span>
-      <span id="printPeriodoWrap" style="display:none;">
-        <label>De:</label>
-        <input type="date" id="printDe">
-        <label>Até:</label>
-        <input type="date" id="printAte">
-      </span>
-      <span id="printProcWrap" style="display:none;">
-        <label>Processo:</label>
-        <select id="printProc"></select>
-      </span>
-      <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
-        <input type="checkbox" id="printHideExp" style="width:auto;">
-        Ocultar notas expedidas
-      </label>
-      <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;" title="Lista as notas de cada minuta juntas, num bloco único (em vez da ordem de NF)">
-        <input type="checkbox" id="printAgruparMinuta" style="width:auto;">
-        Agrupar por minuta
-      </label>
-      <label title="Folha usada no Romaneio por Cidade (as minutas são distribuídas para encher cada folha)">Folha:</label>
-      <select id="printOrient" style="width:auto;">
-        <option value="landscape">Paisagem</option>
-        <option value="portrait">Retrato</option>
-      </select>
-      <button class="btn-primary" id="printBtn">Imprimir</button>
-      <label title="Romaneio por Cidade e Resumo de Quantidades: agrupa as notas pela minuta ou pelo CNPJ da loja">Agrupar por:</label>
-      <select id="printRzModo" style="width:auto;">
+      <span id="printDiaWrap" style="display:none;"><label>Dia: <input type="date" id="printDia"></label></span>
+      <span id="printPeriodoWrap" style="display:none;"><label>De: <input type="date" id="printDe"></label> <label>Até: <input type="date" id="printAte"></label></span>
+      <span id="printProcWrap" style="display:none;"><label>Processo: <select id="printProc"></select></label></span>
+      <span class="so-rz"><label title="Agrupa as notas pela minuta ou pelo CNPJ da loja">Agrupar por: <select id="printRzModo" style="width:auto;">
         <option value="minuta">Minuta</option>
         <option value="cnpj">CNPJ</option>
-      </select>
-      <button class="btn-primary" id="printRomaneioBtn">📋 Romaneio por Cidade</button>
-      <button class="btn-primary" id="printResumoQtdBtn" title="Só as quantidades por processo (notas, itens, minutas, CNPJs e status), sem listar as notas">🔢 Resumo de Quantidades</button>
+      </select></label></span>
+      <span class="so-romaneio"><label title="As minutas são distribuídas para encher cada folha">Folha: <select id="printOrient" style="width:auto;">
+        <option value="landscape">Paisagem</option>
+        <option value="portrait">Retrato</option>
+      </select></label></span>
+      <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="printHideExp" style="width:auto;"> Ocultar notas expedidas</label>
+      <span class="so-relatorios"><label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;" title="Lista as notas de cada minuta juntas, num bloco único (em vez da ordem de NF)"><input type="checkbox" id="printAgruparMinuta" style="width:auto;"> Juntar notas da mesma minuta (processos e notas)</label></span>
+    </div>
+    <div class="print-botoes">
+      <span class="so-relatorios"><button class="btn-primary" id="printBtn">Imprimir processos e notas</button>
+      <button class="btn-outline" id="printResumoQtdBtn" title="Só as quantidades por processo, sem listar as notas">Imprimir resumo de quantidades</button></span>
+      <span class="so-romaneio"><button class="btn-primary" id="printRomaneioBtn">Imprimir romaneio</button></span>
       <span class="msg" id="printMsg"></span>
     </div>
   </div>
 
+  <div id="arvore"></div>
+
   <div class="prazos-card" id="prazosCard" style="display:none;">
-    <h2>⏱️ Prazos de Separação <span style="font-weight:400; color:var(--muted); font-size:12px;">(coleta + 2 dias úteis de trabalho interno)</span></h2>
+    <h2>Prazos de Separação <span style="font-weight:400; color:var(--muted); font-size:12px;">(coleta + 2 dias úteis de trabalho interno)</span></h2>
     <div id="prazosList"></div>
   </div>
 
@@ -1336,10 +1511,10 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
 <!-- ══════════════════════════════════════════════════════════════════════════
      DASHBOARD — desempenho operacional (fotografia atual por data/período)
      ══════════════════════════════════════════════════════════════════════════ -->
-<div id="tabDash" style="display:none">
+<div id="tabDash">
   <div class="dash-wrap">
     <div class="dash-head">
-      <h2>📈 Dashboard Operacional</h2>
+      <h2>Dashboard Operacional</h2>
       <span>Fotografia atual dos processos, notas, minutas, volumes e SKUs — da coleta à expedição.</span>
     </div>
 
@@ -1392,18 +1567,18 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
      RENOMEAR XML — troca o nome do arquivo (chave de 44 dígitos) pelo número
      da NF (nNF), que é o padrão exigido pelo Conversor de NF-e.
      ══════════════════════════════════════════════════════════════════════════ -->
-<div id="tabRenomear" style="display:none">
+<div id="tabRenomear">
 <div class="container">
   <div class="rn-grid">
     <div class="rn-card">
-      <h3>📁 Renomear direto na pasta</h3>
+      <h3>Renomear direto na pasta</h3>
       <p>Escolha a pasta dos XMLs. Os arquivos são renomeados no próprio computador (Chrome ou Edge).<br>Ex.: 42261254558002001100550010000450301525568068.xml → <b>45030.xml</b></p>
       <button class="btn-primary" onclick="RnXml.escolherPasta()">Selecionar pasta</button>
       <div id="rnAvisoPasta" class="rn-aviso" style="display:none">Este navegador não permite acessar pastas. Use o Chrome ou o Edge, ou a opção ao lado.</div>
     </div>
     <div class="rn-card">
-      <h3>📦 Arquivos ou .zip</h3>
-      <p>Arraste os XMLs ou o .zip. Depois baixe um zip já renomeado ou importe direto no Conversor de NF-e.</p>
+      <h3>Arquivos ou .zip</h3>
+      <p>Arraste os XMLs ou o .zip. Depois baixe um zip já renomeado ou siga direto para Importar NF-e.</p>
       <label class="rn-drop" id="rnDrop" for="rnInput">Arraste aqui ou clique para escolher (.xml ou .zip)</label>
       <input type="file" id="rnInput" multiple accept=".xml,.zip" style="display:none">
     </div>
@@ -1412,11 +1587,11 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
   <div id="rnPainel" style="display:none">
     <div class="rn-resumo" id="rnResumo"></div>
     <div class="rn-acoes">
-      <button class="btn-primary" id="rnBtnRenomear" style="display:none" onclick="RnXml.renomearPasta()">✔ Renomear na pasta</button>
-      <button class="btn-green"   id="rnBtnZip"      style="display:none" onclick="RnXml.baixarZip()">⬇ Baixar zip renomeado</button>
-      <button class="btn-primary" id="rnBtnImportar" style="display:none" onclick="RnXml.importarConversor()">📄 Importar no Conversor</button>
-      <button class="btn-outline" onclick="RnXml.exportarCsv()">⬇ Relatório (CSV)</button>
-      <button class="btn-outline" onclick="RnXml.limpar()">🗑 Limpar</button>
+      <button class="btn-primary" id="rnBtnRenomear" style="display:none" onclick="RnXml.renomearPasta()">Renomear na pasta</button>
+      <button class="btn-green"   id="rnBtnZip"      style="display:none" onclick="RnXml.baixarZip()">Baixar zip renomeado</button>
+      <button class="btn-primary" id="rnBtnImportar" style="display:none" onclick="RnXml.importarConversor()">Importar estas notas</button>
+      <button class="btn-outline" onclick="RnXml.exportarCsv()">Relatório (CSV)</button>
+      <button class="btn-outline" onclick="RnXml.limpar()">Limpar</button>
     </div>
     <div class="rn-tbl-wrap">
       <table>
@@ -1426,6 +1601,10 @@ td.sig-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:
     </div>
   </div>
 </div>
+</div>
+
+<div class="continua" id="continua"></div>
+</main>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -1659,6 +1838,8 @@ async function carregarBancoNotas() {
     }
   } catch(e){ console.warn('Falha ao carregar banco de notas:', e); }
   notasDbCarregado = true;
+  if (window.ArvoreRefresh) window.ArvoreRefresh();
+  if (window.CargasRefreshResumo) window.CargasRefreshResumo();
 }
 
 
@@ -1838,7 +2019,7 @@ function mostrarDivergencias(divergentes) {
     </div>
     <p class="dv-sub">Verifique/renomeie os arquivos abaixo. O padrão é o nome do arquivo ser igual ao número da nota fiscal.</p>
     <ul class="dv-list">${linhas}</ul>
-    <div class="dv-acao"><button class="btn-primary" onclick="switchSection('renomear')">🗂 Renomear esses arquivos</button></div>`;
+    <div class="dv-acao"><button class="btn-primary" onclick="switchSection('renomear')">Renomear esses arquivos</button></div>`;
   box.style.display = 'block';
 }
 
@@ -1850,7 +2031,7 @@ function addFileBadge(name) {
   const b = document.createElement('div');
   b.className = 'file-badge'; b.dataset.fname = name;
   const safe = name.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-  b.innerHTML = `<span title="${name}">📄 ${short}</span>
+  b.innerHTML = `<span title="${name}">${short}</span>
     <button class="rm" onclick="removeFile('${safe}')">×</button>`;
   $('file-list').appendChild(b);
   refreshFileListToggle();
@@ -1941,17 +2122,6 @@ function updateStats() {
 // ══════════════════════════════════════════════════════════════════════════════
 // TABS
 // ══════════════════════════════════════════════════════════════════════════════
-function switchTab(tab) {
-  ['dados','resumo','etiquetas','rosto','siglas','ident'].forEach(t => {
-    $('tab'+t[0].toUpperCase()+t.slice(1)).style.display = t===tab?'':'none';
-    $('btnTab'+t[0].toUpperCase()+t.slice(1)).classList.toggle('active', t===tab);
-  });
-  if (tab==='ident')     idfAbrir();
-  if (tab==='resumo')    renderResumo();
-  if (tab==='etiquetas') renderLabels();
-  if (tab==='rosto')     renderRosto();
-  if (tab==='siglas')    renderSiglasTable();
-}
 
 // ══════════════════════════════════════════════════════════════════════════════
 // DATA TABLE
@@ -1971,6 +2141,11 @@ function filteredItems() {
   return items;
 }
 
+// Só uma página vai para a tela: com dezenas de milhares de itens, desenhar tudo
+// deixava o navegador lento. Exportar e copiar continuam usando a lista inteira.
+const NOTAS_POR_PAGINA = 50;
+let notasPagina = 0;
+function notasIr(p){ notasPagina = p; renderTable(); $('barraNotas').scrollIntoView({block:'nearest'}); }
 function renderTable() {
   const items = filteredItems();
   const area  = $('tableArea');
@@ -1988,7 +2163,11 @@ function renderTable() {
     ${COLS.map(c=>`<th class="${sc(c)}" onclick="setSort('${c}')">${LBL[c]}${arr(c)}</th>`).join('')}
   </tr></thead><tbody>`;
   let last=null;
-  for (const i of items) {
+  const paginas = Math.ceil(items.length/NOTAS_POR_PAGINA);
+  notasPagina = Math.min(Math.max(0,notasPagina), paginas-1);
+  const ini = notasPagina*NOTAS_POR_PAGINA;
+  const visiveis = items.slice(ini, ini+NOTAS_POR_PAGINA);
+  for (const i of visiveis) {
     if (i.nf!==last) {
       const nfIt=items.filter(x=>x.nf===i.nf);
       const nfQ=nfIt.reduce((s,x)=>s+x.qtd,0);
@@ -2001,6 +2180,9 @@ function renderTable() {
       <td class="qtd">${i.qtd%1===0?i.qtd:i.qtd.toFixed(2)}</td></tr>`;
   }
   h+='</tbody></table></div>';
+  h+=`<div class="paginas"><button class="btn-outline" ${notasPagina===0?'disabled':''} onclick="notasIr(${notasPagina-1})">Anterior</button>
+    <span>${(ini+1).toLocaleString('pt-BR')} a ${(ini+visiveis.length).toLocaleString('pt-BR')} de ${items.length.toLocaleString('pt-BR')} itens</span>
+    <button class="btn-outline" ${notasPagina>=paginas-1?'disabled':''} onclick="notasIr(${notasPagina+1})">Próxima</button></div>`;
   area.innerHTML=h;
 }
 function setSort(c){sortCol===c?sortAsc=!sortAsc:(sortCol=c,sortAsc=true);renderTable();}
@@ -2104,7 +2286,7 @@ function previewPeriodo(){
 
   if(dentro.size === 0){
     info.innerHTML = `Nenhuma NF do banco tem coleta entre <b>${fmt(de)}</b> e <b>${fmt(ate)}</b>.` +
-      (semData.size ? `<br><span style="color:var(--muted)">Obs.: ${semData.size} NF(s) do banco não têm processo com data na aba Cargas — não entram em nenhum período.</span>` : '');
+      (semData.size ? `<br><span style="color:var(--muted)">Obs.: ${semData.size} NF(s) do banco não têm processo com data em Processos — não entram em nenhum período.</span>` : '');
     $('periodoConfirmBtn').style.display='none';
     return;
   }
@@ -2355,7 +2537,7 @@ function buildResumoCombinado(){
 
   return `
     <div class="resumo-combinado">
-      <h3>📊 Resumo Geral <span style="font-weight:400; font-size:12px; color:var(--muted)">— consolida Conversor de NF-e e Acompanhamento de Cargas</span></h3>
+      <h3>Resumo geral</h3>
       <div class="rc-grid">
         ${card('Notas (XML)', totalNotasXml)}
         ${card('Itens', totalItens)}
@@ -2955,7 +3137,7 @@ let labelSepSku = (()=>{ try { return localStorage.getItem('etq_sep_sku') !== '0
 function atualizarBtnSepSku() {
   const b = $('btnSepSku'); if (!b) return;
   b.style.display = modoPorSku() ? '' : 'none';
-  b.textContent = labelSepSku ? '✂ Separadores: SIM' : '✂ Separadores: NÃO';
+  b.textContent = labelSepSku ? 'Com separador entre SKUs' : 'Sem separador entre SKUs';
   b.classList.toggle('active', labelSepSku);
 }
 function toggleSepSku() {
@@ -3002,11 +3184,14 @@ function setLabelGenMode(mode) {
 // {chave, rotulo, sub, nfs:[...]}. Compartilhado por Etiquetas, Resumo e Rosto.
 function getGenOptions(mode) {
   const temCargas = window.CargasDB && window.CargasDB._ready;
+  const comXml = new Set(allItems.map(i=>i.nf));
   if (mode === 'nota') {
-    const nfs = [...new Set(allItems.map(i=>i.nf))].sort((a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true}));
+    const porNf = new Map();
+    allItems.forEach(i=>porNf.set(i.nf, (porNf.get(i.nf)||0) + Math.max(1,Math.floor(i.qtd))));
+    const nfs = [...porNf.keys()].sort((a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true}));
     return nfs.map(nf=>{
       const meta = nfMeta[nf]||{};
-      const n = allItems.filter(i=>i.nf===nf).reduce((s,i)=>s+Math.max(1,Math.floor(i.qtd)),0);
+      const n = porNf.get(nf);
       return { chave:nf, rotulo:`NF ${nf}`, sub:`${meta.cidade||''}${meta.uf?'/'+meta.uf:''} · ${n} etiq.`, nfs:[nf] };
     });
   }
@@ -3024,21 +3209,21 @@ function getGenOptions(mode) {
     if (temCargas) window.CargasDB.listMinutas().forEach(m=>{ map[m.id] = new Set(m.nfs); });
     Object.entries(nfMinutas).forEach(([nf,min])=>{ if(min){ (map[min]=map[min]||new Set()).add(nf); } });
     return Object.keys(map).sort((a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true})).map(id=>{
-      const nfs = [...map[id]].filter(nf=>allItems.some(i=>i.nf===nf));
+      const nfs = [...map[id]].filter(nf=>comXml.has(nf));
       return { chave:'min:'+id, rotulo:`Minuta ${id}`, sub:`${nfs.length} NF(s) com XML`, nfs };
     }).filter(o=>o.nfs.length>0);
   }
   if (mode === 'processo') {
     if (!temCargas) return [];
     return window.CargasDB.listProcessos().map(p=>{
-      const nfs = p.nfs.filter(nf=>allItems.some(i=>i.nf===nf));
+      const nfs = p.nfs.filter(nf=>comXml.has(nf));
       return { chave:'proc:'+p.codigo, rotulo:`Processo ${p.codigo}`, sub:`coleta ${p.data} · ${nfs.length}/${p.nfs.length} NF(s) com XML`, nfs };
     }).filter(o=>o.nfs.length>0);
   }
   if (mode === 'data') {
     if (!temCargas) return [];
     return window.CargasDB.listDatas().map(d=>{
-      const nfs = d.nfs.filter(nf=>allItems.some(i=>i.nf===nf));
+      const nfs = d.nfs.filter(nf=>comXml.has(nf));
       return { chave:'data:'+d.key, rotulo:`Coleta ${d.label}`, sub:`${nfs.length} NF(s) com XML`, nfs };
     }).filter(o=>o.nfs.length>0);
   }
@@ -3065,8 +3250,8 @@ function renderLabelOptions() {
   const opts = labelGetOptions();
   if (!opts.length) {
     const extra = (labelGenMode==='processo'||labelGenMode==='data')
-      ? ` Verifique se há processos cadastrados na aba Acompanhamento de Cargas com NFs que também têm XML carregado aqui.`
-      : (labelGenMode==='minuta' ? ` Vincule minutas às NFs (via importação MD ou na aba Cargas).` : '');
+      ? ` Verifique se há processos cadastrados em Processos com NFs que também têm XML carregado aqui.`
+      : (labelGenMode==='minuta' ? ` Vincule minutas às NFs na tela Minutas.` : '');
     box.innerHTML = `<div class="lg-empty">Nenhuma opção disponível para "${rotuloModo}".${extra}</div>`;
     return;
   }
@@ -3148,8 +3333,8 @@ function criarSeletor(prefix, onGerar){
       const opts = this.getOptions();
       if(!opts.length){
         const extra = (this.modo==='processo'||this.modo==='data')
-          ? ` Verifique se há processos na aba Acompanhamento de Cargas com NFs que também têm XML carregado.`
-          : (this.modo==='minuta' ? ` Vincule minutas às NFs (importação MD ou aba Cargas).` : '');
+          ? ` Verifique se há processos cadastrados com NFs que também têm XML carregado.`
+          : (this.modo==='minuta' ? ` Vincule minutas às NFs na tela Minutas.` : '');
         box.innerHTML = `<div class="lg-empty">Nenhuma opção disponível para "${rotuloModo}".${extra}</div>`;
         this.atualizarContagem(); return;
       }
@@ -3484,7 +3669,7 @@ function idfPublicarCatalogo(){
   clearTimeout(_idfCatTimer);
   _idfCatTimer = setTimeout(() => {
     try {
-      if (!allItems.length) return;
+      if (MODO_TESTE || !allItems.length) return;
       if (typeof firebase === 'undefined' || !firebase.apps || !firebase.apps.length) return;
       const itens = idfCatalogo();
       const sig = itens.length + ':' + itens.map(x=>x.c+x.g).join('|').length;
@@ -3617,7 +3802,7 @@ function openLabelPrintWindow(html, windowTitle) {
 // Ponto de entrada do botão "Imprimir Etiquetas": se couber em um único lote,
 // imprime direto; senão, mostra o painel de acompanhamento com os lotes.
 function printLabels() {
-  if ($('tabEtiquetas').style.display==='none') switchTab('etiquetas');
+  
   const nfs = labelNfsSelecionadas();
   if (!nfs.size) { toast('⚠ Selecione itens e gere as etiquetas antes de imprimir.', true); return; }
   const labels = buildLabelParams(nfs);
@@ -3702,7 +3887,7 @@ function renderSiglasTable() {
           oninput="this.value=this.value.toUpperCase()">
       </td>
       <td>
-        <button class="btn-outline btn-sm" onclick="deleteSigla('${cidade.replace(/'/g,"\\'")}')">🗑 Remover</button>
+        <button class="btn-outline btn-sm" onclick="deleteSigla('${cidade.replace(/'/g,"\\'")}')">Remover</button>
       </td>
     </tr>`).join('');
 }
@@ -4047,8 +4232,8 @@ function dashRender(){
     const ctx1 = document.getElementById('dashStatusChart');
     if(ctx1) dashStatusChartObj = new Chart(ctx1, {
       type:'doughnut',
-      data:{ labels, datasets:[{ data, backgroundColor:cores, borderColor:'#1a1d27', borderWidth:2 }] },
-      options:{ plugins:{ legend:{ position:'bottom', labels:{ color:'#e8eaf6', font:{size:11} } } }, responsive:true, maintainAspectRatio:false }
+      data:{ labels, datasets:[{ data, backgroundColor:cores, borderColor:'#FFFFFF', borderWidth:2 }] },
+      options:{ plugins:{ legend:{ position:'bottom', labels:{ color:'#3A4760', font:{size:11} } } }, responsive:true, maintainAspectRatio:false }
     });
 
     // Comparativo por dia: volume COLETADO (todas as notas do dia) x
@@ -4069,11 +4254,11 @@ function dashRender(){
       type:'bar',
       data:{ labels: datas.map(k=>{const[a,m,dd]=k.split('-');return `${dd}/${m}`;}),
         datasets:[
-          { label:'Coletado', data: datas.map(k=>porData[k].coletado), backgroundColor:'#4f6ef7' },
-          { label:'Expedido', data: datas.map(k=>porData[k].expedido), backgroundColor:'#22c55e' }
+          { label:'Coletado', data: datas.map(k=>porData[k].coletado), backgroundColor:'#1A3A6E' },
+          { label:'Expedido', data: datas.map(k=>porData[k].expedido), backgroundColor:'#E8611A' }
         ] },
-      options:{ plugins:{ legend:{ display:true, position:'bottom', labels:{ color:'#e8eaf6', font:{size:11} } } },
-        scales:{ x:{ ticks:{ color:'#8b92b8' }, grid:{ color:'#2e3350' } }, y:{ ticks:{ color:'#8b92b8' }, grid:{ color:'#2e3350' }, beginAtZero:true } },
+      options:{ plugins:{ legend:{ display:true, position:'bottom', labels:{ color:'#3A4760', font:{size:11} } } },
+        scales:{ x:{ ticks:{ color:'#5A6780' }, grid:{ color:'#E1E6EF' } }, y:{ ticks:{ color:'#5A6780' }, grid:{ color:'#E1E6EF' }, beginAtZero:true } },
         responsive:true, maintainAspectRatio:false }
     });
   }
@@ -4113,26 +4298,199 @@ function dashDestruirGraficos(){
 
 window.DashRender = function(){ dashSetup(); dashRender(); };
 
-function switchSection(section) {
-  const isCargas = section === 'cargas';
-  const isDash   = section === 'dash';
-  const isNfe    = section === 'nfe';
-  const isRen    = section === 'renomear';
-  $('appNfe').style.display     = isNfe    ? 'block' : 'none';
-  $('tabCargas').style.display  = isCargas ? 'block' : 'none';
-  const dashEl = $('tabDash'); if (dashEl) dashEl.style.display = isDash ? 'block' : 'none';
-  const renEl = $('tabRenomear'); if (renEl) renEl.style.display = isRen ? 'block' : 'none';
-  $('btnSectionNfe').classList.toggle('active', isNfe);
-  $('btnSectionCargas').classList.toggle('active', isCargas);
-  const bd = $('btnSectionDash'); if (bd) bd.classList.toggle('active', isDash);
-  const br = $('btnSectionRenomear'); if (br) br.classList.toggle('active', isRen);
-  // Atualiza o resumo/painel da aba que está sendo aberta.
-  try{
-    if(isCargas){ if(window.CargasRefreshResumo) window.CargasRefreshResumo(); }
-    else if(isDash){ if(window.DashRender) window.DashRender(); }
-    else if(isNfe){ if($('tabResumo') && $('tabResumo').style.display!=='none') renderResumo(); }
-  }catch(e){}
-}
+// ══════════════════════════════════════════════════════════════════════════
+// LAYOUT — menu por operação e navegação entre telas.
+// Cada tela é uma lista de blocos que já existiam na página: trocar de tela só
+// mostra/esconde blocos (classe .oculto). As funções de negócio não mudam.
+// Para mover uma função de grupo, mude a posição dela em GRUPOS.
+// ══════════════════════════════════════════════════════════════════════════
+const Layout = (function(){
+  const GRUPOS = [
+    {t:'Início', ic:'M4 11l8-7 8 7v9h-5v-6H9v6H4z', tela:'inicio'},
+    {t:'Recebimento', ic:'M12 3v11m-4-4l4 4 4-4M4 15v5h16v-5', d:'A carga chega da Mattel.', itens:['coletas','nfe','notas','renomear']},
+    {t:'Separação', ic:'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8', d:'As notas viram volumes etiquetados.', itens:['processos','prazos','resumo','etiquetas','paletes']},
+    {t:'Expedição', ic:'M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 100-4 2 2 0 000 4M17 19a2 2 0 100-4 2 2 0 000 4', d:'Os volumes saem com minuta e documento.', itens:['minutas','previsao','rosto','romaneio']},
+    {t:'Consultas', ic:'M5 20V10M12 20V4M19 20v-7', itens:['dashboard','relatorios']},
+    {t:'Ajustes', ic:'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4', itens:['siglas','casos','backup','acesso']}
+  ];
+  // edita: a tela depende da edição liberada
+  const TELAS = {
+    inicio:{t:'O que vamos fazer agora?', d:'Escolha a etapa da operação.', b:['#telaInicio','#resumoCargas'], ao(){ window.CargasRefreshResumo && CargasRefreshResumo(); }},
+    coletas:{t:'Coletas', d:'Cadastre as coletas da Mattel. Cada uma vira um processo.', b:['#cardColetas'], edita:1, rel:['nfe','processos']},
+    nfe:{t:'Importar NF-e', d:'Entrada dos XMLs que alimentam etiquetas, resumo e folha rosto.', b:['#dropZone','#divergenciaBox','#statsBar','#file-list-wrap','#file-list-toggle'], rel:['notas','etiquetas'], ao(){ refreshFileListToggle(); }},
+    notas:{t:'Notas importadas', d:'Itens de todas as notas, com busca e exportação.', b:['#statsBar','#barraNotas','#tableArea'], rel:['resumo','etiquetas'], ao(){ renderTable(); }},
+    renomear:{t:'Renomear XML', d:'Troca a chave de 44 dígitos pelo número da nota.', b:['#tabRenomear'], rel:['nfe']},
+    processos:{t:'Processos', d:'Abra o dia, depois o processo. As notas e o que se faz com elas ficam dentro dele.', b:['#acoesProcessos','#arvore']},
+    prazos:{t:'Prazos', d:'Processos com notas pendentes, do mais urgente para o menos.', b:['#prazosCard'], rel:['processos']},
+    resumo:{t:'Resumo de separação', d:'Lista de itens para a equipe separar.', b:['#tabResumo'], rel:['etiquetas'], ao(){ renderResumo(); passos('#panelResumo'); }},
+    etiquetas:{t:'Etiquetas de volume', d:'Escolha as notas, confira a ordem e imprima.', b:['#panelEtiquetas','#labelsGrid'], rel:['paletes','rosto','minutas'], ao(){ $('labelsGrid').innerHTML=''; renderLabels(); passos('#panelEtiquetas'); }},
+    paletes:{t:'Etiquetas de palete', d:'Numeração dos paletes e endereço do bipador.', b:['#tabIdent'], rel:['etiquetas'], ao(){ idfAbrir(); }},
+    minutas:{t:'Minutas', d:'Importação e correção das minutas, em um só lugar.', b:['.md-panel','#panelMinutas','#cardMinutas'], rel:['rosto','romaneio']},
+    previsao:{t:'Previsão de embarque', d:'Vincula o agendamento ao processo pelo número da minuta ou da nota.', b:['#cardEmbarque'], edita:1, rel:['processos','romaneio']},
+    rosto:{t:'Folha rosto', d:'Uma página por minuta, em A4 paisagem.', b:['#tabRosto'], rel:['romaneio'], ao(){ renderRosto(); passos('#panelRosto'); }},
+    romaneio:{t:'Romaneio por cidade', d:'Documento de carregamento agrupado por destino.', b:['#printCard','.so-romaneio','.so-rz'], rel:['rosto','relatorios']},
+    dashboard:{t:'Dashboard', d:'Processos, notas, minutas e volumes, da coleta à expedição.', b:['#tabDash'], rel:['relatorios'], ao(){ window.DashRender && DashRender(); }},
+    relatorios:{t:'Relatórios', d:'Impressão de processos e notas e do resumo de quantidades.', b:['#printCard','.so-relatorios','.so-rz'], rel:['dashboard','romaneio']},
+    siglas:{t:'Siglas de cidades', d:'Código IATA usado nas etiquetas.', b:['#tabSiglas'], ao(){ renderSiglasTable(); }},
+    casos:{t:'Casos salvos', d:'Guarde e reabra um trabalho pelo nome.', b:['#casosCard'], edita:1, rel:['backup']},
+    backup:{t:'Backup e limpeza', d:'As ações que apagam dados ficam aqui, longe dos botões do dia a dia.', b:['#backupCard','#limpezaXml','#periodoPanel','#limpezaTudo'], edita:1, rel:['casos'], ao(){ $('periodoPanel').style.display='block'; }},
+    acesso:{t:'Acesso de edição', d:'Senha que libera o cadastro e a mudança de status.', b:['#accessBar','#accessCfg','#syncCard'], ao(){ $('accessCfg').style.display='block'; }}
+  };
+  const SETA = '<svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  const icone = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const grupoDe = tela => GRUPOS.findIndex(g => (g.itens||[]).includes(tela));
+  const semAcento = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  // blocos que começam ocultos e só abrem por botão
+  const SOLTOS = ['#calCard','#bulkGlobalCard','#tabsBar','#dayDetail'];
+  let atual = null, grupoAberto = -1, filtro = '', editar = true, processo = null;
+
+  function desenharMenu(){
+    const q = semAcento(filtro.trim());
+    let achou = false;
+    $('menu').innerHTML = GRUPOS.map((g,i)=>{
+      if(g.tela) return q ? '' : `<button type="button" data-tela="${g.tela}" ${atual===g.tela?'aria-current="page"':''}>${icone(g.ic)}<span>${g.t}</span></button>`;
+      const itens = q ? g.itens.filter(k=>semAcento(TELAS[k].t+' '+TELAS[k].d).includes(q)) : g.itens;
+      if(!itens.length) return '';
+      achou = true;
+      const ab = !!q || grupoAberto===i;
+      return `<div class="${ab?'aberto':''}"><button type="button" data-grupo="${i}" aria-expanded="${ab}">${icone(g.ic)}<span>${g.t}</span>${SETA}</button>
+        <div class="filhos">${itens.map(k=>`<button type="button" data-tela="${k}" ${atual===k?'aria-current="page"':''}>${TELAS[k].t}</button>`).join('')}</div></div>`;
+    }).join('') + (q && !achou ? '<div class="menu-vazio">Nenhuma função com esse nome.</div>' : '');
+  }
+
+  function ir(tela, opc){
+    if(!TELAS[tela]) tela = 'processos';
+    const T = TELAS[tela];
+    const mudou = atual !== tela;
+    atual = tela;
+    processo = (opc && opc.processo) || null;
+    grupoAberto = grupoDe(tela);
+    filtro = ''; $('buscaMenu').value = '';
+
+    const todos = new Set(SOLTOS.concat(...Object.values(TELAS).map(x=>x.b)));
+    todos.forEach(s => document.querySelectorAll(s).forEach(el => el.classList.add('oculto')));
+    T.b.forEach(s => document.querySelectorAll(s).forEach(el => el.classList.remove('oculto')));
+    // um bloco só aparece se a aba que o contém também estiver à mostra
+    ['tabDados','tabEtiquetas','appNfe','tabCargas'].forEach(id => {
+      const el = $(id);
+      el.classList.toggle('oculto', !T.b.some(s => el.matches(s) || el.querySelector(s)));
+    });
+
+    $('telaTitulo').textContent = T.t;
+    $('telaDesc').textContent = T.d;
+    $('trilha').textContent = grupoAberto>=0 ? GRUPOS[grupoAberto].t+' / '+T.t : 'Início';
+    document.title = (tela==='inicio' ? 'Início' : T.t) + ' · Portoex Mattel';
+    $('faixaCtx').classList.toggle('oculto', !processo);
+    if(processo) $('ctxProc').textContent = processo;
+    $('continua').innerHTML = (T.rel||[]).length
+      ? '<span>Continue em</span>' + T.rel.map(k=>`<button type="button" class="btn-outline" data-tela="${k}">${TELAS[k].t}</button>`).join('') : '';
+    $('lateral').classList.remove('aberta');
+    desenharMenu(); avisoBloqueio();
+    if(location.hash.slice(1) !== tela) history.pushState(null, '', '#'+tela);
+    if(T.ao){ try{ T.ao(); }catch(e){ console.warn('[layout]', tela, e); } }
+    if(mudou) window.scrollTo(0,0);
+  }
+
+  // Abre uma tela já com as notas de um processo marcadas
+  function comProcesso(tela, codigo){
+    ir(tela, {processo:codigo});
+    const chave = 'proc:'+codigo;
+    if(tela==='romaneio'){
+      const t = $('printTipo'); t.value = 'processo'; t.dispatchEvent(new Event('change'));
+      $('printProc').value = codigo;
+      return;
+    }
+    if(!getGenOptions('processo').some(o=>o.chave===chave)){
+      toast('Nenhuma nota do processo '+codigo+' tem XML importado.', true);
+      return;
+    }
+    if(tela==='etiquetas'){ setLabelGenMode('processo'); labelToggle(chave,true); renderLabelOptions(); }
+    const s = tela==='resumo' ? rsSel : tela==='rosto' ? roSel : null;
+    if(s){ s.setModo('processo'); s.toggle(chave,true); s.render(); }
+    const painel = $({etiquetas:'panelEtiquetas',resumo:'panelResumo',rosto:'panelRosto'}[tela]);
+    const ps = painel.querySelectorAll('.passo');
+    ps.forEach((p,i)=>{ p.open = i===ps.length-1; });
+    resumirPassos(painel);
+  }
+
+  function passos(sel){
+    const ps = document.querySelectorAll(sel+' .passo');
+    ps.forEach((p,i)=>{ p.open = i===0; });
+    resumirPassos(document.querySelector(sel));
+  }
+  // Mostra no cabeçalho do passo o que está escolhido dentro dele
+  function resumirPassos(painel){
+    painel.querySelectorAll('.passo').forEach(p=>{
+      const txt = [...p.querySelectorAll('.tab-btn.active')].filter(b=>b.style.display!=='none').map(b=>b.textContent.trim());
+      p.querySelectorAll('select').forEach(s=>txt.push(s.selectedOptions[0].textContent.trim()));
+      if(p.querySelector('.lg-options')){
+        const n = p.querySelectorAll('.lg-options input:checked').length;
+        txt.push(n===0 ? 'nada marcado' : n===1 ? '1 marcado' : n+' marcados');
+      }
+      p.querySelector('summary span').textContent = txt.join(', ');
+    });
+  }
+
+  function avisoBloqueio(){
+    const bloqueado = !editar && (TELAS[atual]||{}).edita;
+    $('avisoBloq').classList.toggle('oculto', !(bloqueado || (!editar && atual==='minutas')));
+    $('avisoBloqTxt').textContent = atual==='minutas'
+      ? 'Edição bloqueada: só a vinculação para as etiquetas está disponível.'
+      : 'Esta tela precisa da edição liberada.';
+    ['limpezaXml','periodoPanel'].forEach(id=>{ if(atual==='backup') $(id).classList.toggle('oculto', !editar); });
+  }
+  // Chamado pelo controle de acesso sempre que o modo muda
+  function acesso(pode, temSenha){
+    editar = pode;
+    const b = $('btnAcesso');
+    b.classList.toggle('livre', pode);
+    b.querySelector('span').textContent = pode ? 'Edição liberada' : 'Somente leitura';
+    b.title = pode ? (temSenha ? 'Clique para bloquear' : 'Nenhuma senha definida') : 'Clique para liberar a edição';
+    if(atual) avisoBloqueio();
+  }
+  function alternarAcesso(){
+    if(!editar) $('unlockBtn').click();
+    else if($('lockBtn').style.display!=='none') $('lockBtn').click();
+    else ir('acesso');
+  }
+  function alternarBloco(id, botao, abrir, fechar){
+    const oculto = $(id).classList.toggle('oculto');
+    botao.setAttribute('aria-expanded', String(!oculto));
+    botao.textContent = oculto ? abrir : fechar;
+  }
+
+  function iniciar(){
+    if(MODO_TESTE) $('faixaTeste').classList.remove('oculto');
+    $('etapas').innerHTML = GRUPOS.slice(1,4).map(g=>`<section class="etapa"><h2>${g.t}</h2><p>${g.d}</p>${
+      g.itens.map(k=>`<button type="button" data-tela="${k}">${TELAS[k].t}${SETA}</button>`).join('')}</section>`).join('');
+    document.addEventListener('click', e=>{
+      const t = e.target.closest('[data-tela]');
+      if(t) return ir(t.dataset.tela);
+      const g = e.target.closest('[data-grupo]');
+      if(g){
+        const i = +g.dataset.grupo; grupoAberto = grupoAberto===i ? -1 : i;
+        desenharMenu(); const n = document.querySelector(`[data-grupo="${i}"]`); if(n) n.focus();
+        return;
+      }
+      const c = e.target.closest('.passo-continuar');
+      if(c){ const p = c.closest('.passo'); p.open = false; const n = p.nextElementSibling; n.open = true; n.querySelector('summary').focus(); }
+      const painel = e.target.closest('#panelEtiquetas,#panelResumo,#panelRosto');
+      if(painel) resumirPassos(painel);
+    });
+    document.addEventListener('change', e=>{
+      const painel = e.target.closest('#panelEtiquetas,#panelResumo,#panelRosto');
+      if(painel) resumirPassos(painel);
+    });
+    $('buscaMenu').addEventListener('input', e=>{ filtro = e.target.value; desenharMenu(); });
+    window.addEventListener('popstate', ()=>ir(location.hash.slice(1)||'inicio'));
+    ir(location.hash.slice(1)||'processos');
+  }
+  return { ir, comProcesso, acesso, alternarAcesso, alternarBloco, iniciar,
+    voltarProcesso(){ ir('processos'); }, menuMovel(){ $('lateral').classList.toggle('aberta'); } };
+})();
+// Nomes antigos, ainda chamados por outras partes do sistema
+function switchTab(tab){ Layout.ir({dados:'notas',resumo:'resumo',etiquetas:'etiquetas',rosto:'rosto',siglas:'siglas',ident:'paletes'}[tab]); }
+function switchSection(s){ Layout.ir({nfe:'nfe',cargas:'processos',dash:'dashboard',renomear:'renomear'}[s]); }
 </script>
 
 <!-- ══════════════════════════════════════════════════════════════════════════
@@ -4200,7 +4558,7 @@ const LS = {
   _open(){
     return new Promise((resolve)=>{
       try{
-        const req = indexedDB.open('cargas-local', 1);
+        const req = indexedDB.open(MODO_TESTE ? 'cargas-local-teste' : 'cargas-local', 1);
         req.onupgradeneeded = ()=>{ req.result.createObjectStore('kv'); };
         req.onsuccess = ()=>resolve(req.result);
         req.onerror   = ()=>resolve(null);
@@ -4226,7 +4584,7 @@ const LS = {
     }
     // Migração do localStorage antigo (uma vez) — move p/ IndexedDB e limpa
     try{
-      const antigas = Object.keys(localStorage).filter(k=>k.startsWith(NS));
+      const antigas = MODO_TESTE ? [] : Object.keys(localStorage).filter(k=>k.startsWith(NS));
       if(antigas.length){
         for(const k of antigas){
           if(!this._mem.has(k)){ this._mem.set(k, localStorage.getItem(k)); this._persist(k, localStorage.getItem(k)); }
@@ -4328,6 +4686,7 @@ const Sync = {
 
   async push(){
     if(!this.enabled || !this.ref) return;
+    if(MODO_TESTE){ this.setStatus('on','conectado, sem gravar'); return; }   // cópia de teste nunca grava
     if(!this._hydrated){ this._pushPending = true; return; }
     this.setStatus('syncing','salvando…');
     try{
@@ -4359,6 +4718,7 @@ const Sync = {
       // localmente e recarregamos a tela (a menos que a mudança tenha sido
       // nossa própria gravação — o Firebase reemite o valor que gravamos).
       this.ref.on('value', (snap)=>{
+        if(MODO_TESTE && this._hydrated) return;   // no teste, mudanças da equipe não apagam o que você está testando
         const val = snap.val();
         if(val){
           this.applyingRemote = true;
@@ -4373,7 +4733,7 @@ const Sync = {
           this._hydrated = true;
           if(this._pushPending){ this._pushPending = false; this.schedulePush(); }
         }
-        this.setStatus('on','conectado');
+        this.setStatus('on', MODO_TESTE ? 'conectado, sem gravar' : 'conectado');
       }, (err)=>{
         this.setStatus('err','erro de conexão');
         console.warn('[sync] listener falhou:', err && err.message);
@@ -4496,11 +4856,11 @@ const DOW = ["dom","seg","ter","qua","qui","sex","sáb"];
 // --- Status por NOTA FISCAL (cada NF tem seu próprio status) ---
 // Cada status: label, classe CSS do select, cor da bolinha e cor do texto.
 const SEP_STATUS = {
-  NAO_COLETADA:   {label:'NÃO COLETADA',   cls:'st-naocoletada', cor:'#e8eaf6', txt:'#1a1d27', key:'w'},
-  NAO_PROCESSADA: {label:'NÃO PROCESSADA', cls:'st-naoproc',     cor:'#ef4444', txt:'#fff',    key:'r'},
-  SEPARANDO:      {label:'SEPARANDO',      cls:'st-separando',   cor:'#f59e0b', txt:'#1a1206', key:'y'},
-  AGUARDANDO_EXP: {label:'AGUARDANDO EXP', cls:'st-aguardexp',   cor:'#7c8cff', txt:'#0f1117', key:'b'},
-  EXPEDIDA:       {label:'EXPEDIDA',       cls:'st-expedida',    cor:'#22c55e', txt:'#06210f', key:'g'}
+  NAO_COLETADA:   {label:'NÃO COLETADA',   cls:'st-naocoletada', cor:'#e8eaf6', txt:'#1a1d27',tcor:'#8C9AB0', ttxt:'#10192B', key:'w'},
+  NAO_PROCESSADA: {label:'NÃO PROCESSADA', cls:'st-naoproc',     cor:'#ef4444', txt:'#fff',tcor:'#C0392B', ttxt:'#FFFFFF',    key:'r'},
+  SEPARANDO:      {label:'SEPARANDO',      cls:'st-separando',   cor:'#f59e0b', txt:'#1a1206',tcor:'#E09A12', ttxt:'#1F1400', key:'y'},
+  AGUARDANDO_EXP: {label:'AGUARDANDO EXP', cls:'st-aguardexp',   cor:'#7c8cff', txt:'#0f1117',tcor:'#2F6FDB', ttxt:'#FFFFFF', key:'b'},
+  EXPEDIDA:       {label:'EXPEDIDA',       cls:'st-expedida',    cor:'#22c55e', txt:'#06210f',tcor:'#1B7F50', ttxt:'#FFFFFF', key:'g'}
 };
 const SEP_ORDER = ['NAO_COLETADA','NAO_PROCESSADA','SEPARANDO','AGUARDANDO_EXP','EXPEDIDA'];
 const DEFAULT_STATUS = 'NAO_COLETADA';
@@ -4636,7 +4996,7 @@ window.CargasDB = {
       nfsEmProcessos: nfsEmProc.size,
       notasPorStatus: st,
       statusLabels: Object.fromEntries(SEP_ORDER.map(k=>[k, SEP_STATUS[k].label])),
-      statusCores: Object.fromEntries(SEP_ORDER.map(k=>[k, SEP_STATUS[k].cor]))
+      statusCores: Object.fromEntries(SEP_ORDER.map(k=>[k, SEP_STATUS[k].tcor]))
     };
   },
   // Permite ao conversor pedir um re-render do resumo do Cargas quando ele
@@ -4667,7 +5027,7 @@ window.CargasDB = {
       processos: procs,
       minutas: mins,
       statusOrder: SEP_ORDER,
-      statusInfo: Object.fromEntries(SEP_ORDER.map(k=>[k,{label:SEP_STATUS[k].label, cor:SEP_STATUS[k].cor, txt:SEP_STATUS[k].txt}]))
+      statusInfo: Object.fromEntries(SEP_ORDER.map(k=>[k,{label:SEP_STATUS[k].label, cor:SEP_STATUS[k].tcor, txt:SEP_STATUS[k].ttxt}]))
     };
   },
   // Lista as DATAS de coleta distintas, com as NFs de cada data.
@@ -4909,11 +5269,103 @@ function renderAll(){
   renderBulkGlobal();
   if(selectedDateKey) renderDayDetail(selectedDateKey);
   if(selectedProcesso) renderProcDetail(selectedProcesso);
+  renderArvore();
   // Reaplica o modo de acesso: selects de status e botões de casos são
   // recriados aqui e nascem habilitados; em modo leitura precisam voltar
   // a ficar desabilitados.
   if(typeof applyAccessMode === 'function') applyAccessMode();
 }
+
+// ---------- ÁRVORE: DIA > PROCESSO > NOTAS ----------
+// Usa o mesmo estado do calendário (selectedDateKey / selectedProcesso) e encaixa
+// o detalhe do processo (#procDetail) dentro do processo aberto.
+let arvFiltro = '', arvIniciada = false;
+const ARV_ROTULO = {NAO_COLETADA:'Não coletada',NAO_PROCESSADA:'Não processada',SEPARANDO:'Separando',AGUARDANDO_EXP:'Aguardando expedição',EXPEDIDA:'Expedida'};
+const ARV_SEMANA = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+function renderArvore(){
+  const raiz = document.getElementById('arvore');
+  const det = document.getElementById('procDetail');
+  if(!raiz) return;
+  const rolagem = window.scrollY;
+  const foco = raiz.contains(document.activeElement) ? document.activeElement.getAttribute('data-arv') : null;
+  raiz.parentNode.appendChild(det); det.classList.add('oculto');
+
+  const todos = Object.values(processos);
+  const doMes = todos.filter(p=>p.mes===curMonth && p.ano===curYear);
+  const keyDe = p => dateKey(p.dia,p.mes,p.ano);
+  if(!arvIniciada && doMes.length){
+    arvIniciada = true;
+    if(!selectedDateKey) selectedDateKey = doMes.map(keyDe).sort().pop();
+  }
+  const cont = sepCountsList(doMes);
+  const totalNotas = doMes.reduce((s,p)=>s+p.nfs.length,0);
+  const casa = p => !arvFiltro || sepCounts(p)[arvFiltro]>0;
+  const dias = {};
+  doMes.filter(casa).forEach(p=>{ const k=keyDe(p); (dias[k]=dias[k]||[]).push(p); });
+  let qtd = {};
+  try{ qtd = window.getNfeQtdBatch ? window.getNfeQtdBatch(doMes.flatMap(p=>p.nfs)) : {}; }catch(e){}
+  const pl = (n,s,p) => n+' '+(n===1?s:p);
+
+  let h = `<div class="arv-topo"><div class="arv-mes"><button type="button" data-arv="mes:-1" aria-label="Mês anterior">‹</button><b>${MESES[curMonth-1]} de ${curYear}</b><button type="button" data-arv="mes:1" aria-label="Próximo mês">›</button></div>`;
+  h += `<button type="button" class="arv-f" data-arv="f:" aria-pressed="${!arvFiltro}">Todas <em>${totalNotas}</em></button>`;
+  SEP_ORDER.forEach(k=>{ h += `<button type="button" class="arv-f" data-arv="f:${k}" aria-pressed="${arvFiltro===k}"><span class="pt" style="background:${SEP_STATUS[k].tcor}"></span>${ARV_ROTULO[k]} <em>${cont[k]}</em></button>`; });
+  h += '</div>';
+
+  const chaves = Object.keys(dias).sort().reverse();
+  if(!chaves.length){
+    const ult = todos.filter(p=>!(p.mes===curMonth&&p.ano===curYear)).map(keyDe).sort().pop();
+    h += `<div class="arv-vazio"><span>${!todos.length ? 'Nenhum processo cadastrado. Comece pelas coletas.' : doMes.length ? 'Nenhum processo deste mês tem notas com esse status.' : 'Nenhum processo neste mês.'}</span>`
+      + (!todos.length ? '<button type="button" class="btn-primary" data-tela="coletas">Cadastrar coletas</button>'
+        : (!doMes.length && ult) ? `<button type="button" class="btn-primary" data-arv="ult:${ult}">Ir para o mês mais recente</button>` : '') + '</div>';
+  }
+  chaves.forEach(k=>{
+    const ps = dias[k].sort((a,b)=>a.codigo.localeCompare(b.codigo));
+    const aberto = selectedDateKey===k;
+    const [a,m,d] = k.split('-').map(Number);
+    const notas = ps.reduce((s,p)=>s+p.nfs.length,0);
+    const exp = sepCountsList(ps).EXPEDIDA;
+    h += `<section class="arv-dia"><button type="button" data-arv="dia:${k}" aria-expanded="${aberto}"><span class="arv-seta"></span>
+      <b>${ARV_SEMANA[new Date(a,m-1,d).getDay()]}, ${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}</b>
+      <span>${pl(ps.length,'processo','processos')}, ${pl(notas,'nota','notas')}</span>
+      <span class="lado">${exp} de ${notas} expedidas</span></button>`;
+    if(aberto){
+      h += '<div class="arv-procs">';
+      ps.forEach(p=>{
+        const c = sepCounts(p), info = prazoInfo(p), ab = selectedProcesso===p.codigo, cod = escAttr(p.codigo);
+        const vol = p.nfs.reduce((s,nf)=>s+(qtd[nf]||0),0);
+        const comMin = p.nfs.filter(nf=>nfToMinuta[nf]).length;
+        h += `<div class="arv-proc"><button type="button" data-arv="proc:${cod}" aria-expanded="${ab}"><span class="arv-seta"></span>
+          <b>${cod}</b><small>${pl(p.nfs.length,'nota','notas')}${vol?', '+vol.toLocaleString('pt-BR')+' volumes':''}, ${comMin} com minuta</small>
+          <span class="lado"><span class="barra" title="${SEP_ORDER.filter(x=>c[x]).map(x=>ARV_ROTULO[x]+': '+c[x]).join(' | ')}">${SEP_ORDER.filter(x=>c[x]).map(x=>`<i style="flex:${c[x]};background:${SEP_STATUS[x].tcor}"></i>`).join('')}</span>
+          ${c.EXPEDIDA} de ${p.nfs.length} expedidas <span class="prazo-pill ${info.cls}">${info.label}</span></span></button>`;
+        if(ab) h += `<div class="arv-dentro"><div class="arv-acoes">
+            ${[['etiquetas','Etiquetas'],['resumo','Resumo'],['rosto','Folha rosto'],['romaneio','Romaneio']].map(x=>`<button type="button" data-arv="usar:${x[0]}">${x[1]}</button>`).join('')}
+          </div><div id="arvEncaixe"></div></div>`;
+        h += '</div>';
+      });
+      h += '</div>';
+    }
+    h += '</section>';
+  });
+  raiz.innerHTML = h;
+  const vaga = document.getElementById('arvEncaixe');
+  if(vaga){ vaga.appendChild(det); det.classList.remove('oculto'); }
+  if(foco){ const f = [...raiz.querySelectorAll('[data-arv]')].find(x=>x.getAttribute('data-arv')===foco); if(f) f.focus({preventScroll:true}); }
+  window.scrollTo(0, rolagem);
+}
+window.ArvoreRefresh = function(){ try{ renderArvore(); }catch(e){} };
+document.getElementById('arvore').addEventListener('click', e=>{
+  const b = e.target.closest('[data-arv]'); if(!b) return;
+  const bruto = b.getAttribute('data-arv'), i = bruto.indexOf(':');
+  const acao = bruto.slice(0,i), v = bruto.slice(i+1);
+  if(acao==='mes'){ document.getElementById(v==='1'?'nextMonth':'prevMonth').click(); return; }
+  if(acao==='usar'){ Layout.comProcesso(v, selectedProcesso); return; }
+  if(acao==='f') arvFiltro = v;
+  if(acao==='dia'){ selectedDateKey = selectedDateKey===v ? null : v; selectedProcesso = null; }
+  if(acao==='proc'){ selectedProcesso = selectedProcesso===v ? null : v; document.getElementById('procMsg').textContent=''; }
+  if(acao==='ult'){ const [a,m] = v.split('-').map(Number); curYear=a; curMonth=m; selectedDateKey=v; selectedProcesso=null; }
+  renderAll();
+});
 
 function renderPrazos(){
   const card = document.getElementById('prazosCard');
@@ -4924,7 +5376,7 @@ function renderPrazos(){
     return c.EXPEDIDA < p.nfs.length;
   });
   if(pendentes.length===0){
-    if(Object.keys(processos).length===0){ card.style.display='none'; return; }
+    if(Object.keys(processos).length===0){ card.style.display='block'; list.textContent='Nenhum processo cadastrado.'; return; }
     card.style.display='block';
     list.innerHTML = '<div style="font-size:12.5px; color:var(--green); font-weight:600; padding:4px 0;">✔ Todas as notas foram expedidas. Nenhuma pendência.</div>';
     return;
@@ -4942,7 +5394,7 @@ function renderPrazos(){
     const info = prazoInfo(p);
     const dots = SEP_ORDER.filter(k=>c[k]>0).map(k=>{
       const s = SEP_STATUS[k];
-      return `<span class="sdot" title="${s.label}: ${c[k]}" style="background:${s.cor}; color:${s.txt};">${c[k]}</span>`;
+      return `<span class="sdot" title="${s.label}: ${c[k]}" style="background:${s.tcor}; color:${s.ttxt};">${c[k]}</span>`;
     }).join('');
     const div = document.createElement('div');
     div.className='prazo-item';
@@ -4959,8 +5411,11 @@ function renderPrazos(){
       selectedDateKey = dateKey(p.dia, p.mes, p.ano);
       selectedProcesso = p.codigo;
       curMonth = p.mes; curYear = p.ano;
+      arvFiltro = '';
       renderAll();
-      document.getElementById('procDetail').scrollIntoView({behavior:'smooth', block:'nearest'});
+      Layout.ir('processos');
+      const ab = document.querySelector('#arvore .arv-proc [aria-expanded="true"]');
+      if(ab) ab.scrollIntoView({block:'start'});
     });
     return div;
   };
@@ -5088,11 +5543,11 @@ function renderResumoCombinadoCargas(){
 
   const chips = SEP_ORDER.filter(k=>st[k]>0).map(k=>{
     const s = SEP_STATUS[k];
-    return `<span class="rcc-chip" style="background:${s.cor}; color:${s.txt};">${st[k]} ${s.label}</span>`;
+    return `<span class="rcc-chip" style="background:${s.tcor}; color:${s.ttxt};">${st[k]} ${s.label}</span>`;
   }).join('');
 
   box.innerHTML = `
-    <h3>📊 Resumo Geral <span style="font-weight:400; font-size:12px; color:var(--muted)">— consolida Acompanhamento de Cargas e Conversor de NF-e</span></h3>
+    <h3>Resumo geral</h3>
     <div class="rcc-grid">
       ${card('Processos', totalProc)}
       ${card('Minutas', totalMin)}
@@ -5117,7 +5572,7 @@ function renderCalendar(){
   if(leg){
     leg.innerHTML = SEP_ORDER.map(k=>{
       const s = SEP_STATUS[k];
-      return `<span class="leg-item"><span class="leg-dot" style="background:${s.cor};"></span>${s.label}</span>`;
+      return `<span class="leg-item"><span class="leg-dot" style="background:${s.tcor};"></span>${s.label}</span>`;
     }).join('');
   }
 
@@ -5166,7 +5621,7 @@ function renderCalendar(){
       SEP_ORDER.forEach(k=>{
         if(sc[k] > 0){
           const s = SEP_STATUS[k];
-          dots += `<span class="sdot" title="${s.label}: ${sc[k]} nota(s)" style="background:${s.cor}; color:${s.txt};">${sc[k]}</span>`;
+          dots += `<span class="sdot" title="${s.label}: ${sc[k]} nota(s)" style="background:${s.tcor}; color:${s.ttxt};">${sc[k]}</span>`;
         }
       });
       dots += '</div>';
@@ -5351,7 +5806,7 @@ function renderDayDetail(key){
     const info = prazoInfo(p);
     const dots = SEP_ORDER.filter(k=>c[k]>0).map(k=>{
       const s = SEP_STATUS[k];
-      return `<span class="sdot" title="${s.label}: ${c[k]}" style="background:${s.cor}; color:${s.txt};">${c[k]}</span>`;
+      return `<span class="sdot" title="${s.label}: ${c[k]}" style="background:${s.tcor}; color:${s.ttxt};">${c[k]}</span>`;
     }).join('');
     const div = document.createElement('div');
     div.className = 'proc-item' + (selectedProcesso===p.codigo ? ' expanded':'');
@@ -5384,14 +5839,14 @@ function renderProcDetail(codigo){
   const bulkOpts = SEP_ORDER.map(k=>`<option value="${k}">${SEP_STATUS[k].label}</option>`).join('');
   const chips = SEP_ORDER.filter(k=>c[k]>0).map(k=>{
     const s = SEP_STATUS[k];
-    return `<span class="sdot" style="background:${s.cor}; color:${s.txt};">${c[k]}</span>
+    return `<span class="sdot" style="background:${s.tcor}; color:${s.ttxt};">${c[k]}</span>
             <span style="font-size:11px; color:var(--muted); margin-right:8px;">${s.label}</span>`;
   }).join('');
   document.getElementById('procPrazoInfo').innerHTML =
     `<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
        <span class="prazo-pill ${info.cls}">${info.label}</span>
        <span style="font-size:12px; color:var(--muted);">coleta ${String(p.dia).padStart(2,'0')}/${String(p.mes).padStart(2,'0')}/${p.ano}</span>
-       <button class="btn-danger btn-sm" id="delProcBtn" style="margin-left:auto;">🗑 Excluir processo</button>
+       <button class="btn-danger btn-sm" id="delProcBtn" style="margin-left:auto;">Excluir processo</button>
      </div>
      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
        <span style="font-size:12px; font-weight:700; color:var(--navy);">Prazo de separação:</span>
@@ -5411,7 +5866,7 @@ function renderProcDetail(codigo){
      </div>
      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:6px;">
        <span style="font-size:12px; color:var(--muted);">Destinatário / Cidade:</span>
-       <button class="btn-navy btn-sm" id="atualizarNfeBtn" title="Puxa destinatário e cidade/UF direto da NF-e (XML) para todas as notas deste processo">🔄 Atualizar da NF-e</button>
+       <button class="btn-navy btn-sm" id="atualizarNfeBtn" title="Puxa destinatário e cidade/UF direto da NF-e (XML) para todas as notas deste processo">Atualizar da NF-e</button>
      </div>`;
 
   // Aplicar a placa do veículo a todas as notas do processo de uma vez.
@@ -5440,7 +5895,7 @@ function renderProcDetail(codigo){
   const atualizarNfeBtn = document.getElementById('atualizarNfeBtn');
   if(atualizarNfeBtn){
     atualizarNfeBtn.addEventListener('click', async ()=>{
-      if(!(window.getNfeMeta)){ alert('A aba Conversor de NF-e ainda não está pronta. Tente novamente em instantes.'); return; }
+      if(!(window.getNfeMeta)){ alert('As notas importadas ainda não carregaram. Tente novamente em instantes.'); return; }
       let atualizados = 0, semXml = 0;
       p.nfs.forEach(nf=>{
         let meta = null;
@@ -5696,6 +6151,7 @@ document.getElementById('prevMonth').addEventListener('click', ()=>{
   document.getElementById('dayDetail').style.display='none';
   document.getElementById('procDetail').style.display='none';
   renderCalendar();
+  renderArvore();
 });
 document.getElementById('nextMonth').addEventListener('click', ()=>{
   curMonth++; if(curMonth>12){curMonth=1; curYear++;}
@@ -5703,6 +6159,7 @@ document.getElementById('nextMonth').addEventListener('click', ()=>{
   document.getElementById('dayDetail').style.display='none';
   document.getElementById('procDetail').style.display='none';
   renderCalendar();
+  renderArvore();
 });
 
 document.getElementById('salvarCasoBtn').addEventListener('click', async ()=>{
@@ -6568,7 +7025,7 @@ document.getElementById('printResumoQtdBtn').addEventListener('click', ()=>{
   if(!html){ msg.textContent = hideExp ? 'Nada a exibir (todas as notas do filtro estão expedidas).' : 'Nenhum processo encontrado para esse filtro.'; msg.className='msg err'; return; }
   const sx = window._rzNfsSemXml || [];
   if(sx.length){
-    msg.textContent = `⚠ ${sx.length} NF(s) sem XML no Conversor (volume/itens não calculados): ${sx.slice(0,15).join(', ')}${sx.length>15?' …':''}. Importe os XMLs dessas notas no Conversor de NF-e.`;
+    msg.textContent = `⚠ ${sx.length} NF(s) sem XML no Conversor (volume/itens não calculados): ${sx.slice(0,15).join(', ')}${sx.length>15?' …':''}. Importe os XMLs dessas notas em Recebimento, Importar NF-e.`;
     msg.className = 'msg err';
   }
 
@@ -6587,7 +7044,7 @@ document.getElementById('printRomaneioBtn').addEventListener('click', ()=>{
   if(!html){ msg.textContent = hideExp ? 'Nada a exibir (todas as notas do filtro estão expedidas).' : 'Nenhum processo encontrado para esse filtro.'; msg.className='msg err'; return; }
   const sx = window._rzNfsSemXml || [];
   if(sx.length){
-    msg.textContent = `⚠ ${sx.length} NF(s) sem XML no Conversor (volume/itens não calculados): ${sx.slice(0,15).join(', ')}${sx.length>15?' …':''}. Importe os XMLs dessas notas no Conversor de NF-e.`;
+    msg.textContent = `⚠ ${sx.length} NF(s) sem XML no Conversor (volume/itens não calculados): ${sx.slice(0,15).join(', ')}${sx.length>15?' …':''}. Importe os XMLs dessas notas em Recebimento, Importar NF-e.`;
     msg.className = 'msg err';
   }
   abrirImpressaoRelatorio(html, true);
@@ -6656,6 +7113,8 @@ function applyAccessMode(){
   document.querySelectorAll('#tabCargas select.sep-select').forEach(s=>{ s.disabled = !canEdit; });
   document.querySelectorAll('#tabCargas .caso-acoes button').forEach(b=>{ b.disabled = !canEdit; });
 
+  Layout.acesso(canEdit, Access.hasPassword());
+
   // atualiza badge e botões da barra de acesso
   const badge = document.getElementById('accessBadge');
   const desc  = document.getElementById('accessDesc');
@@ -6663,15 +7122,15 @@ function applyAccessMode(){
   const lockBtn = document.getElementById('lockBtn');
   if(badge){
     if(canEdit){
-      badge.textContent = '✏️ Edição liberada';
+      badge.textContent = 'Edição liberada';
       badge.className = 'access-badge edit';
       desc.textContent = Access.hasPassword()
         ? 'Você pode cadastrar e alterar. Bloqueie ao terminar para proteger a base.'
-        : 'Nenhuma senha definida ainda. Defina uma senha (⚙) para proteger a base.';
+        : 'Nenhuma senha definida ainda. Defina uma senha abaixo para proteger a base.';
       unlockBtn.style.display = 'none';
       lockBtn.style.display = Access.hasPassword() ? 'inline-block' : 'none';
     } else {
-      badge.textContent = '🔒 Somente leitura';
+      badge.textContent = 'Somente leitura';
       badge.className = 'access-badge';
       desc.textContent = 'Você pode visualizar tudo. Para cadastrar ou alterar, desbloqueie a edição.';
       unlockBtn.style.display = 'inline-block';
@@ -6727,6 +7186,7 @@ function applyAccessMode(){
   applyAccessMode();
 })();
 
+Layout.iniciar();
 loadData();
 
 
