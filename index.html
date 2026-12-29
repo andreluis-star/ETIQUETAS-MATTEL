@@ -1156,6 +1156,7 @@ td.nf{color:var(--accent)}
         </div></details><details class="passo"><summary><b>2. Gerar e imprimir</b><span></span></summary>
         <div class="passo-corpo"><div class="passo-acoes"><button class="btn-primary" onclick="gerarRosto()">Gerar folha rosto</button>
           <button class="btn-outline" id="btnImprimirRosto" onclick="printRosto()" style="display:none;">Imprimir folha rosto (A4 paisagem)</button>
+          <button class="btn-outline" onclick="printEtiquetaMinuta()" title="Uma etiqueta por minuta: número, símbolo, volume total e cidade/UF">Imprimir etiqueta da minuta (148 × 105 mm)</button>
           <div class="label-count-badge">NFs na seleção: <b id="roCount">0</b></div></div>
         </div></details>
     </div>
@@ -2921,6 +2922,86 @@ function printRosto() {
   win.document.close();
 }
 
+// ── ETIQUETA DA MINUTA ───────────────────────────────────────────────────────
+// Uma etiqueta por minuta (mesma seleção, agrupamento e símbolo da folha rosto):
+// nº da minuta e símbolo grandes, volume total médio e cidade/UF pequeno.
+// O volume é sempre o da minuta INTEIRA, mesmo que só parte das notas dela
+// esteja selecionada.
+function etiquetaMinutaData(nfsSel) {
+  const minCargas = {}, volCargas = {};
+  if (window.CargasDB && window.CargasDB.listMinutas) {
+    try { window.CargasDB.listMinutas().forEach(m=>{ volCargas[m.id] = m.volumes || ''; (m.nfs||[]).forEach(nf=>{ minCargas[nf] = m.id; }); }); } catch(e){}
+  }
+  const minDe = nf => String(minutaEfetiva(nf, minCargas[nf] || nfMinutas[nf] || ''));
+  const sel = new Set([...nfsSel].map(String));
+  const minutasSel = new Set([...sel].map(minDe).filter(Boolean));
+  const nfs = new Set(sel);
+  [...allItems.map(i=>i.nf), ...Object.keys(minCargas)].forEach(nf=>{ if (minutasSel.has(minDe(nf))) nfs.add(nf); });
+  return rostoData(nfs).filter(g=>g.nfs.some(n=>sel.has(String(n.nf)))).map(g=>{
+    const soma = g.nfs.reduce((s,n)=>s+n.qtd, 0);
+    // Falta XML de alguma nota: a soma ficaria menor, então vale o volume
+    // informado na minuta; sem ele, sai em branco para preencher à mão.
+    const vol = g.nfs.some(n=>n.semXml)
+      ? (modoCnpj() ? '' : String(volCargas[g.minuta] || ''))
+      : (soma%1===0 ? String(soma) : soma.toFixed(2));
+    const cidades = [...new Set(g.nfs.map(n=>n.cidade ? n.cidade + (n.uf ? ' / ' + n.uf : '') : '').filter(Boolean).map(c=>c.toUpperCase()))];
+    return { minuta: g.minuta, procFig: g.procFig, vol, cidade: cidades.join(' · ') };
+  });
+}
+
+function printEtiquetaMinuta() {
+  if (!allItems.length) { toast('⚠ Nenhum dado para imprimir.', true); return; }
+  const nfsSel = roSel.nfsSelecionadas();
+  if (!nfsSel.size) { toast('⚠ Selecione ao menos um item antes de imprimir a etiqueta.', true); return; }
+  const lista = etiquetaMinutaData(nfsSel);
+  const figuraDe = mapaFiguraPorMinuta();
+  const semVol = lista.filter(e=>!e.vol).length;
+  if (semVol) toast(`⚠ ${semVol} etiqueta(s) sem volume: há nota sem XML. O campo sai em branco.`, true);
+  const html = lista.map(e=>`<div class="em">
+      <div class="em-num"><span class="em-lbl">${modoCnpj() ? 'CNPJ' : 'MINUTA'}</span><span class="em-val" data-max="118">${esc(e.minuta) || '&nbsp;'}</span></div>
+      <div class="em-meio">
+        <div class="em-figbox">${minutaFiguraSvg(figuraDe(e.minuta, e.procFig), 'em-fig')}</div>
+        <div class="em-vol"><span class="em-lbl">VOLUMES</span><span class="em-val" data-max="64">${esc(e.vol) || '&nbsp;'}</span></div>
+      </div>
+      <div class="em-cid"><span class="em-val" data-max="20">${esc(e.cidade) || '&nbsp;'}</span></div>
+    </div>`).join('');
+  // Mesma medida e mesma configuração de página das etiquetas de volume.
+  const css = `
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:#fff;color:#000;font-family:Arial,sans-serif}
+    .em{width:148mm;height:105mm;border:1.5px solid #000;display:grid;grid-template-rows:43mm 1fr 12mm;overflow:hidden;page-break-inside:avoid;break-inside:avoid}
+    .em + .em{page-break-before:always;break-before:page}
+    .em-num,.em-vol,.em-cid,.em-figbox{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;min-width:0}
+    .em-num{padding:4mm 3mm 0;border-bottom:1.5px solid #000}
+    .em-meio{display:grid;grid-template-columns:74mm 1fr;min-height:0;border-bottom:1.5px solid #000}
+    .em-figbox{border-right:1.5px solid #000;padding:2mm}
+    .em-fig{width:44mm;height:44mm;display:block;fill:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .em-vol{padding:5mm 3mm 0}
+    .em-cid{padding:0 3mm}
+    .em-lbl{position:absolute;top:1.5mm;left:3mm;font-size:10pt;font-weight:700;letter-spacing:2px}
+    .em-val{font-weight:900;line-height:1;white-space:nowrap}
+    .em-num .em-val{font-size:118pt}.em-vol .em-val{font-size:64pt}.em-cid .em-val{font-size:20pt}
+    @page{size:A4 portrait;margin:5mm}`;
+  const win = window.open('','_blank');
+  if (!win) { toast('⚠ O navegador bloqueou a janela de impressão.', true); return; }
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Etiqueta da minuta</title>
+    <style>${css}</style></head><body>${html}
+    <script>
+    // Diminui cada texto só até caber na largura do campo
+    function caber(){
+      document.querySelectorAll('.em-val').forEach(function(el){
+        var cs = getComputedStyle(el.parentNode), pt = +el.dataset.max;
+        var larg = el.parentNode.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        el.style.flex = 'none'; el.style.fontSize = pt + 'pt';
+        while(pt > 8 && el.getBoundingClientRect().width > larg){ pt -= 1; el.style.fontSize = pt + 'pt'; }
+      });
+    }
+    window.onload=function(){ caber(); setTimeout(function(){ window.print(); },300); };
+    <\/script>
+    </body></html>`);
+  win.document.close();
+}
+
 // ══════════════════════════════════════════════════════════════════════════════
 // SIGLA LOOKUP
 // ══════════════════════════════════════════════════════════════════════════════
@@ -4338,7 +4419,7 @@ const Layout = (function(){
     paletes:{t:'Etiquetas de palete', d:'Numeração dos paletes e endereço do bipador.', b:['#tabIdent'], rel:['etiquetas'], ao(){ idfAbrir(); }},
     minutas:{t:'Minutas', d:'Cole uma vez: a minuta vale para processos, etiquetas e documentos.', b:['#cardMinutas','#cardLevarMinutas','#panelMinutas'], rel:['rosto','romaneio'], ao(){ window.RenderLevarMinutas && RenderLevarMinutas(); }},
     previsao:{t:'Previsão de embarque', d:'Vincula o agendamento ao processo pelo número da minuta ou da nota.', b:['#cardEmbarque'], edita:1, rel:['processos','romaneio']},
-    rosto:{t:'Folha rosto', d:'Uma página por minuta, em A4 paisagem.', b:['#tabRosto'], rel:['romaneio'], ao(){ renderRosto(); passos('#panelRosto'); }},
+    rosto:{t:'Folha rosto', d:'Uma página por minuta, em A4 paisagem, ou uma etiqueta da minuta.', b:['#tabRosto'], rel:['romaneio'], ao(){ renderRosto(); passos('#panelRosto'); }},
     romaneio:{t:'Romaneio por cidade', d:'Documento de carregamento agrupado por destino.', b:['#printCard','.so-romaneio','.so-rz'], rel:['rosto','relatorios']},
     dashboard:{t:'Dashboard', d:'Processos, notas, minutas e volumes, da coleta à expedição.', b:['#tabDash'], rel:['relatorios'], ao(){ window.DashRender && DashRender(); }},
     relatorios:{t:'Relatórios', d:'Impressão de processos e notas e do resumo de quantidades.', b:['#printCard','.so-relatorios','.so-rz'], rel:['dashboard','romaneio']},
