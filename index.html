@@ -3427,7 +3427,9 @@ var roSel = criarSeletor('ro', ()=>gerarRosto());
 
 // Minuta/CNPJ → índice da figura (MINUTA_FIGURAS). Regra única das etiquetas,
 // folha rosto, romaneio e resumo, para que todos mostrem a mesma figura.
-// Devolve uma função: figura(minuta, processo) → índice (ou -1).
+// O CNPJ DA LOJA É A BASE: o símbolo é dado ao CNPJ, por dia, e a minuta herda
+// o símbolo da loja dela — gerar por CNPJ ou por minuta dá sempre no mesmo.
+// Devolve uma função: figura(minuta ou CNPJ, processo) → índice (ou -1).
 function mapaFiguraPorMinuta(minutaCargas, _procList, modoForcado) {
   // modoForcado: true/'minuta' → minuta oficial · 'cnpj' → CNPJ da loja · vazio → escolha do conversor
   const soMinutaOficial = modoForcado === true || modoForcado === 'minuta';
@@ -3444,12 +3446,10 @@ function mapaFiguraPorMinuta(minutaCargas, _procList, modoForcado) {
       try { _procList = window.CargasDB.listProcessos(); } catch(e){ _procList = []; }
     }
   }
-  // FIGURA DA MINUTA: cada minuta recebe uma figura conforme a sua posição
-  // entre TODAS as minutas do mesmo DIA (todos os processos do dia) — não só
-  // das selecionadas — para que reimpressões parciais saiam com a mesma figura.
-  const minutaDaNf = nf => soMinutaOficial ? (minutaCargas[nf] || nfMinutas[nf] || '')
-                        : forcaCnpj ? cnpjDaNf(nf)
-                        : minutaEfetiva(nf, minutaCargas[nf] || nfMinutas[nf] || '');
+  // Conta TODAS as notas do mesmo DIA (todos os processos do dia) — não só as
+  // selecionadas — para que reimpressões parciais saiam com a mesma figura.
+  const porCnpj = forcaCnpj || (!soMinutaOficial && modoCnpj());
+  const minutaDaNf = nf => String(minutaCargas[nf] || nfMinutas[nf] || '');
   // Notas de cada processo; as que não estão em nenhum ficam no processo ''.
   const nfsPorProc = { '': [] };
   const comProc = new Set();
@@ -3464,48 +3464,57 @@ function mapaFiguraPorMinuta(minutaCargas, _procList, modoForcado) {
     if (!comProc.has(nf)) nfsPorProc[''].push(nf);
   });
   const diaDe = g => diaDoProc[g] || ('PROC:' + g);   // sem data → sequência própria
-  const contagemMinProc = {};   // minuta → { processo → nº de NFs }
+  const soma = (o, k) => { o[k] = (o[k] || 0) + 1; };
+  const contagemCnpjProc = {};  // CNPJ → { processo → nº de NFs }
+  const lojasDaMin = {};        // minuta → { dia → { CNPJ ('' = nota sem CNPJ) → nº de NFs } }
   for (const g in nfsPorProc) nfsPorProc[g].forEach(nf=>{
-    const m = minutaDaNf(nf); if (!m) return;
-    const c = (contagemMinProc[String(m)] = contagemMinProc[String(m)] || {});
-    c[g] = (c[g] || 0) + 1;
+    const c = cnpjDaNf(nf), m = minutaDaNf(nf);
+    if (c) soma(contagemCnpjProc[c] = contagemCnpjProc[c] || {}, g);
+    if (m) {
+      const dias = (lojasDaMin[m] = lojasDaMin[m] || {});
+      soma(dias[diaDe(g)] = dias[diaDe(g)] || {}, c);
+    }
   });
-  // As figuras NÃO se repetem no mesmo DIA: tudo o que é daquele dia entra numa
-  // única sequência (ordenada por processo e depois por minuta/CNPJ).
-  //  • CNPJ: a loja volta em vários dias, então a figura vale POR DIA. (Antes a
-  //    loja levava para todos os dias a figura de um só, e duas lojas diferentes
-  //    podiam sair com o mesmo símbolo no mesmo processo.)
-  //  • Minuta: tem uma figura só, mesmo com notas em mais de um dia — e esses
-  //    dias passam a formar uma sequência única, para não haver repetição.
-  const porCnpj = forcaCnpj || (!soMinutaOficial && modoCnpj());
-  const pai = {};
-  const raiz = d => { while (pai[d] && pai[d] !== d) d = pai[d]; return d; };
-  if (!porCnpj) for (const m in contagemMinProc) {
-    const ds = Object.keys(contagemMinProc[m]).filter(Boolean).map(g=>raiz(diaDe(g))).sort();
-    ds.forEach(d=>{ const x = raiz(d), y = raiz(ds[0]); if (x !== y) pai[x] = y; });
-  }
-  const seqs = {};   // sequência (dia) → [{ m, g }]
-  for (const m in contagemMinProc) {
-    const c = contagemMinProc[m], grupos = {};
-    // processo principal = onde a minuta/CNPJ tem MAIS notas (dentro da sequência)
+  // As figuras NÃO se repetem no mesmo DIA entre lojas diferentes: os CNPJs do
+  // dia entram numa única sequência (ordenada por processo e depois por CNPJ).
+  // A loja volta em outros dias, então a figura vale POR DIA. Esta parte não
+  // depende das minutas: vincular minuta depois não muda símbolo já impresso.
+  const seqs = {};   // dia → [{ m: CNPJ, g: processo principal no dia }]
+  for (const m in contagemCnpjProc) {
+    const c = contagemCnpjProc[m], grupos = {};
     Object.keys(c).sort((a,b)=> (!a - !b) || (c[b]-c[a]) || a.localeCompare(b)).forEach(g=>{
-      if (!g && !porCnpj && Object.keys(grupos).length) return;   // nota solta segue a minuta
-      const d = raiz(diaDe(g));
+      const d = diaDe(g);
       if (!(d in grupos)) grupos[d] = g;
     });
     for (const d in grupos) (seqs[d] = seqs[d] || []).push({ m, g: grupos[d] });
   }
   const cmp = (a,b) => String(a).localeCompare(String(b), undefined, {numeric:true, sensitivity:'base'});
   const figs = {};      // sequência → { minuta → índice }
-  const qualquer = {};  // minuta → índice (quando não se sabe o processo)
+  const qualquer = {};  // CNPJ/minuta → índice (quando não se sabe o processo)
   for (const d in seqs) {
     figs[d] = {};
     seqs[d].sort((a,b)=> (!a.g - !b.g) || cmp(a.g, b.g) || cmp(a.m, b.m))
       .forEach((x, i) => { figs[d][x.m] = i; if (!(x.m in qualquer)) qualquer[x.m] = i; });
   }
+  if (!porCnpj) {
+    // A minuta herda, em cada dia, o símbolo da loja (CNPJ com mais notas nela).
+    // Sem nenhum CNPJ conhecido (nota sem XML), recebe a próxima figura livre
+    // do dia, depois das lojas.
+    const diaSemProc = diaDe('');
+    Object.keys(lojasDaMin).sort(cmp).forEach(m=>{
+      const dias = lojasDaMin[m];
+      Object.keys(dias).sort((a,b)=> ((a===diaSemProc) - (b===diaSemProc)) || cmp(a,b)).forEach(d=>{
+        if (d === diaSemProc && m in qualquer) return;   // nota solta segue a minuta
+        const lojas = Object.keys(dias[d]).filter(Boolean).sort((a,b)=> (dias[d][b]-dias[d][a]) || cmp(a,b));
+        const f = (figs[d] = figs[d] || {});
+        f[m] = lojas.length ? f[lojas[0]] : Math.max(-1, ...Object.values(f)) + 1;
+        if (!(m in qualquer)) qualquer[m] = f[m];
+      });
+    });
+  }
   return (minuta, processo) => {
     const m = String(minuta || ''); if (!m) return -1;
-    const doDia = figs[raiz(diaDe(processo || ''))];
+    const doDia = figs[diaDe(processo || '')];
     if (doDia && m in doDia) return doDia[m];
     return m in qualquer ? qualquer[m] : -1;
   };
