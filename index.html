@@ -3034,7 +3034,7 @@ const MINUTA_FIGURAS = [
   { nome:'Cruz',               svg:'<polygon points="36,4 64,4 64,36 96,36 96,64 64,64 64,96 36,96 36,64 4,64 4,36 36,36"/>' },
   { nome:'Losango',            svg:'<polygon points="50,2 98,50 50,98 2,50"/>' },
   { nome:'Coração',            svg:'<path d="M50 94 L10 52 A22 22 0 0 1 50 20 A22 22 0 0 1 90 52 Z"/>' },
-  { nome:'Xis',                svg:'<polygon points="20,4 50,34 80,4 96,20 66,50 96,80 80,96 50,66 20,96 4,80 34,50 4,20"/>' },
+  { nome:'Cadeado',            svg:'<path fill-rule="evenodd" d="M10 44 H90 V97 H10 Z M50 56 A9 9 0 0 0 45 72.5 L42 87 H58 L55 72.5 A9 9 0 0 0 50 56 Z"/><path d="M27 46 V30 A23 23 0 0 1 73 30 V46" fill="none" stroke="#000" stroke-width="13"/>' },   // era Xis: confundia com a Cruz
   { nome:'Coroa',              svg:'<polygon points="4,94 4,18 28,50 50,6 72,50 96,18 96,94"/>' },   // era Hexágono: impresso, confundia com o Círculo
   { nome:'Lua',                svg:'<path d="M66 6 A46 46 0 1 0 66 94 A52 52 0 0 1 66 6 Z"/>' },
   { nome:'Bandeira',           svg:'<rect x="8" y="4" width="10" height="92"/><polygon points="18,6 94,6 76,30 94,54 18,54"/>' },
@@ -3058,9 +3058,21 @@ const MINUTA_FIGURAS = [
   { nome:'Nota musical',       svg:'<polygon points="30,8 92,2 92,24 41,29 41,80 30,80"/><rect x="81" y="10" width="11" height="62"/><ellipse cx="24" cy="82" rx="18" ry="14"/><ellipse cx="75" cy="74" rx="18" ry="14"/>' },
   { nome:'Taça',               svg:'<path d="M14 4 H86 Q86 54 56 60 V84 H78 V96 H22 V84 H44 V60 Q14 54 14 4 Z"/>' }
 ];
+// TROCA DE SÍMBOLO COM DATA DE CORTE: o nº 8 era o Xis e virou Cadeado. Coletas
+// até a data abaixo continuam com o Xis, para a reimpressão bater com as caixas.
+const FIGURA_XIS = { nome:'Xis', svg:'<polygon points="20,4 50,34 80,4 96,20 66,50 96,80 80,96 50,66 20,96 4,80 34,50 4,20"/>' };
+const FIGURA_XIS_POS = 7, FIGURA_XIS_ATE = '2026-12-30';
+const FIGURA_ANTIGA = 100000;   // somado ao índice quando vale o desenho antigo
+function figuraDoDia(idx, dia) {   // dia: 'AAAA-MM-DD' da coleta (sem data → desenho atual)
+  return idx >= 0 && idx % MINUTA_FIGURAS.length === FIGURA_XIS_POS
+    && /^\d{4}-\d{2}-\d{2}$/.test(dia) && dia <= FIGURA_XIS_ATE ? idx + FIGURA_ANTIGA : idx;
+}
+
 function minutaFiguraSvg(idx, cls) {
   if (idx == null || idx < 0) return '';
-  const f = MINUTA_FIGURAS[idx % MINUTA_FIGURAS.length];
+  const antiga = idx >= FIGURA_ANTIGA;
+  if (antiga) idx -= FIGURA_ANTIGA;
+  const f = antiga ? FIGURA_XIS : MINUTA_FIGURAS[idx % MINUTA_FIGURAS.length];
   // Acabaram as figuras do dia? A 31ª sai com a figura em DOBRO (2 círculos),
   // a 61ª com 3, e assim por diante — nunca igual a uma já usada.
   const vezes = Math.floor(idx / MINUTA_FIGURAS.length) + 1;
@@ -3494,7 +3506,7 @@ function mapaFiguraPorMinuta(minutaCargas, _procList, modoForcado) {
   for (const d in seqs) {
     figs[d] = {};
     seqs[d].sort((a,b)=> (!a.g - !b.g) || cmp(a.g, b.g) || cmp(a.m, b.m))
-      .forEach((x, i) => { figs[d][x.m] = i; if (!(x.m in qualquer)) qualquer[x.m] = i; });
+      .forEach((x, i) => { figs[d][x.m] = i; if (!(x.m in qualquer)) qualquer[x.m] = figuraDoDia(i, d); });
   }
   if (!porCnpj) {
     // A minuta herda, em cada dia, o símbolo da loja (CNPJ com mais notas nela).
@@ -3508,14 +3520,14 @@ function mapaFiguraPorMinuta(minutaCargas, _procList, modoForcado) {
         const lojas = Object.keys(dias[d]).filter(Boolean).sort((a,b)=> (dias[d][b]-dias[d][a]) || cmp(a,b));
         const f = (figs[d] = figs[d] || {});
         f[m] = lojas.length ? f[lojas[0]] : Math.max(-1, ...Object.values(f)) + 1;
-        if (!(m in qualquer)) qualquer[m] = f[m];
+        if (!(m in qualquer)) qualquer[m] = figuraDoDia(f[m], d);
       });
     });
   }
   return (minuta, processo) => {
     const m = String(minuta || ''); if (!m) return -1;
-    const doDia = figs[diaDe(processo || '')];
-    if (doDia && m in doDia) return doDia[m];
+    const dia = diaDe(processo || ''), doDia = figs[dia];
+    if (doDia && m in doDia) return figuraDoDia(doDia[m], dia);
     return m in qualquer ? qualquer[m] : -1;
   };
 }
